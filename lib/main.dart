@@ -199,7 +199,7 @@ class _WayNorthHomeState extends State<WayNorthHome> with TickerProviderStateMix
         ]),
       ),
     );
-  }
+  });
 
   Widget _desktopDashboard() => Padding(
     padding: const EdgeInsets.fromLTRB(26,16,26,88),
