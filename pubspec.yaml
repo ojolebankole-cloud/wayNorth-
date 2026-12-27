@@ -1,0 +1,70 @@
+name: waynorth_home_experience
+description: WAY/NORTH responsive home experience prototype.
+publish_to: 'none'
+version: 0.1.0+1
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/brand/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/needs_review/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/new_testament/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/new_testament/martha/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/new_testament/mary_magdalene/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/new_testament/mary_of_bethany/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/new_testament/paul/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/new_testament/peter/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/new_testament/timothy/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/aaron/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/abel/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/abraham/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/adam/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/asenath/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/benjamin/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/cain/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/daniel/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/david/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/dinah/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/elijah/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/elisha/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/enoch/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/esau/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/esther/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/eve/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/hagar/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/ham/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/isaac/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/ishmael/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/jacob/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/japheth/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/joseph/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/joshua/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/judah/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/laban/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/leah/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/lot/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/melchizedek/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/moses/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/nimrod/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/noah/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/pharaoh/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/potiphar/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/potiphars_wife/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/rachel/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/rebekah/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/reuben/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/ruth/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/samuel/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/sarah/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/shem/
+    - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/tamar/

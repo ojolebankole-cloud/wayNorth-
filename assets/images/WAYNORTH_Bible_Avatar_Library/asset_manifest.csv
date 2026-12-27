@@ -1,0 +1,57 @@
+image_number,original_filename,character,life_stage_or_role,new_path,original_dimensions,optimized_dimensions,original_bytes,optimized_bytes,reduction_percent
+1,1798392264336.png,David,Young shepherd,old_testament/david/david_young_shepherd.webp,"(1024, 1024)",512x512,1766060,44772,97.5
+2,1798392363823.png,Moses,Elderly prophet,old_testament/moses/moses_elderly_prophet.webp,"(1024, 1024)",512x512,1826976,42500,97.7
+3,1798392729493.png,Joseph,Young adult,old_testament/joseph/joseph_young.webp,"(1024, 1024)",512x512,1847054,44204,97.6
+4,1798393287191.png,Joshua,Warrior / leader,old_testament/joshua/joshua_warrior.webp,"(1024, 1024)",512x512,1872686,42996,97.7
+5,1798393356128.png,Daniel,Young court official,old_testament/daniel/daniel_young_court_official.webp,"(1024, 1024)",512x512,1980817,55272,97.2
+6,1798393421637.png,Esther,Queen,old_testament/esther/esther_queen.webp,"(1024, 1024)",512x512,1807596,49922,97.2
+7,1798393639034.png,Ruth,Young adult,old_testament/ruth/ruth_young.webp,"(1024, 1024)",512x512,2127684,76770,96.4
+8,1798396002799.png,Samuel,Childhood,old_testament/samuel/samuel_child.webp,"(1024, 1024)",512x512,1953512,67110,96.6
+9,1798396287227.png,Elisha,Bearded prophet,old_testament/elisha/elisha_prophet.webp,"(1024, 1024)",512x512,1995554,58272,97.1
+10,1798396474504.png,Elijah,Bald prophet,old_testament/elijah/elijah_bald_prophet.webp,"(1024, 1024)",512x512,1962128,56560,97.1
+11,1798396684671.png,Peter,Adult disciple,new_testament/peter/peter_disciple.webp,"(1024, 1024)",512x512,1915368,53670,97.2
+12,1798397922324.png,Timothy,Young believer,new_testament/timothy/timothy_young.webp,"(1024, 1024)",512x512,1893964,56754,97.0
+13,1798397933924.png,Paul,Older missionary,new_testament/paul/paul_older_missionary.webp,"(1024, 1024)",512x512,1792087,33454,98.1
+14,1798398057933.png,Mary Magdalene,Younger adult,new_testament/mary_magdalene/mary_magdalene_young.webp,"(1024, 1024)",512x512,1931132,60178,96.9
+15,1798398091859.png,Mary Magdalene,Mature adult,new_testament/mary_magdalene/mary_magdalene_mature.webp,"(1024, 1024)",512x512,1791923,35380,98.0
+16,1798398162773.png,Martha,Younger adult,new_testament/martha/martha_young.webp,"(1024, 1024)",512x512,1923569,54016,97.2
+17,1798398355818.png,Mary of Bethany,Younger adult,new_testament/mary_of_bethany/mary_of_bethany_young.webp,"(1024, 1024)",512x512,1960912,67210,96.6
+18,1798398764603.png,Mary of Bethany,Mature adult,new_testament/mary_of_bethany/mary_of_bethany_mature.webp,"(1024, 1024)",512x512,1899211,41632,97.8
+19,1798398775995.png,Paul,Younger / early ministry depiction,new_testament/paul/paul_early_ministry.webp,"(1024, 1024)",512x512,1924186,46608,97.6
+20,1798398787128.png,Abraham,Elderly patriarch,old_testament/abraham/abraham_elderly.webp,"(1024, 1024)",512x512,2064462,56458,97.3
+21,file_000000003a3892128f8562a6ac273532.png,Isaac,Younger adult,old_testament/isaac/isaac_young.webp,"(1254, 1254)",512x512,2039256,56964,97.2
+22,file_000000004ee892109a9d885838eecec6.png,Jacob,Younger adult,old_testament/jacob/jacob_young.webp,"(1254, 1254)",512x512,2025164,60704,97.0
+23,file_0000000089c091f4bf49635934f7994f.png,Isaac,Elderly patriarch,old_testament/isaac/isaac_elderly.webp,"(1254, 1254)",512x512,2506464,83682,96.7
+24,file_0000000091c49210a143d9c989bcd4ec.png,Jacob,Elderly patriarch,old_testament/jacob/jacob_elderly.webp,"(1254, 1254)",512x512,2477078,78170,96.8
+25,file_00000000abe491f4974c676af67597be.png,David,King / mature adult,old_testament/david/david_king.webp,"(1254, 1254)",512x512,2423523,69820,97.1
+26,Rachel.png,Rachel,Biblical character,old_testament/rachel/rachel.webp,"(1024, 1024)",512x512,1833293,42790,97.7
+27,Eve.png,Eve,Biblical character,old_testament/eve/eve.webp,"(1024, 1024)",512x512,1715882,42068,97.5
+28,1798404405112.png,Unidentified character,Numeric source filename; identity needs confirmation,needs_review/1798404405112.webp,"(1024, 1024)",512x512,1863763,40364,97.8
+29,Enoch.png,Enoch,Biblical character,old_testament/enoch/enoch.webp,"(1024, 1024)",512x512,1805971,32790,98.2
+30,Rebekah.png,Rebekah,Biblical character,old_testament/rebekah/rebekah.webp,"(1024, 1024)",512x512,1947239,52896,97.3
+31,Pharaoh-Joseph-Time.png,Pharaoh,Pharaoh during Joseph's time,old_testament/pharaoh/pharaoh_joseph_time.webp,"(1024, 1024)",512x512,1948632,55146,97.2
+32,Noah.png,Noah,Biblical character,old_testament/noah/noah.webp,"(1024, 1024)",512x512,1922840,52038,97.3
+33,Esau.png,Esau,Biblical character,old_testament/esau/esau.webp,"(1024, 1024)",512x512,1946679,59738,96.9
+34,Lot.png,Lot,Biblical character,old_testament/lot/lot.webp,"(1024, 1024)",512x512,1878023,43508,97.7
+35,Potiphar.png,Potiphar,Biblical character,old_testament/potiphar/potiphar.webp,"(1024, 1024)",512x512,1887541,48390,97.4
+36,Asenath.png,Asenath,Biblical character,old_testament/asenath/asenath.webp,"(1024, 1024)",512x512,1762698,41042,97.7
+37,Laban.png,Laban,Biblical character,old_testament/laban/laban.webp,"(1024, 1024)",512x512,2244777,84910,96.2
+38,Adam.png,Adam,Biblical character,old_testament/adam/adam.webp,"(1024, 1024)",512x512,1683280,36874,97.8
+39,Abel.png,Abel,Biblical character,old_testament/abel/abel.webp,"(1024, 1024)",512x512,1708119,33986,98.0
+40,Cain.png,Cain,Biblical character,old_testament/cain/cain.webp,"(1024, 1024)",512x512,1690369,34842,97.9
+41,Aaron.png,Aaron,Biblical character,old_testament/aaron/aaron.webp,"(1024, 1024)",512x512,1889460,46550,97.5
+42,Hagar.png,Hagar,Biblical character,old_testament/hagar/hagar.webp,"(1024, 1024)",512x512,1888420,47652,97.5
+43,Judah.png,Judah,Biblical character,old_testament/judah/judah.webp,"(1024, 1024)",512x512,1906136,43810,97.7
+44,Shem.png,Shem,Biblical character,old_testament/shem/shem.webp,"(1024, 1024)",512x512,2165819,96990,95.5
+45,Potiphar-Wife.png,Potiphar's Wife,Biblical character,old_testament/potiphars_wife/potiphars_wife.webp,"(1024, 1024)",512x512,1870563,53566,97.1
+46,Sarah.png,Sarah,Biblical character,old_testament/sarah/sarah.webp,"(1024, 1024)",512x512,2151245,86434,96.0
+47,Reuben.png,Reuben,Biblical character,old_testament/reuben/reuben.webp,"(1024, 1024)",512x512,1899072,44236,97.7
+48,Melchizedek.png,Melchizedek,Biblical character,old_testament/melchizedek/melchizedek.webp,"(1024, 1024)",512x512,1965112,58748,97.0
+49,Benjamin.png,Benjamin,Biblical character,old_testament/benjamin/benjamin.webp,"(1024, 1024)",512x512,1923927,56098,97.1
+50,Nimrod.png,Nimrod,Biblical character,old_testament/nimrod/nimrod.webp,"(1024, 1024)",512x512,1831371,46572,97.5
+51,Ham.png,Ham,Biblical character,old_testament/ham/ham.webp,"(1024, 1024)",512x512,1867809,46386,97.5
+52,Leah.png,Leah,Biblical character,old_testament/leah/leah.webp,"(1024, 1024)",512x512,1863860,40818,97.8
+53,Tamar.png,Tamar,Biblical character,old_testament/tamar/tamar.webp,"(1024, 1024)",512x512,1981017,52470,97.4
+54,Dinah.png,Dinah,Biblical character,old_testament/dinah/dinah.webp,"(1024, 1024)",512x512,2024854,74190,96.3
+55,Japheth.png,Japheth,Biblical character,old_testament/japheth/japheth.webp,"(1024, 1024)",512x512,1847587,43070,97.7
+56,Ishmael.png,Ishmael,Biblical character,old_testament/ishmael/ishmael.webp,"(1024, 1024)",512x512,1829768,46422,97.5

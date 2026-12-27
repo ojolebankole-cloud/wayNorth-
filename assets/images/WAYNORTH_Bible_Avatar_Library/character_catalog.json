@@ -1,0 +1,442 @@
+[
+  {
+    "name": "David",
+    "role": "Young shepherd",
+    "path": "old_testament/david/david_young_shepherd.webp",
+    "age": "about 70 years",
+    "ageReference": "2 Samuel 5:4",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Moses",
+    "role": "Elderly prophet",
+    "path": "old_testament/moses/moses_elderly_prophet.webp",
+    "age": "120 years",
+    "ageReference": "Deuteronomy 34:7",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Joseph",
+    "role": "Young adult",
+    "path": "old_testament/joseph/joseph_young.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Joshua",
+    "role": "Warrior / leader",
+    "path": "old_testament/joshua/joshua_warrior.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Daniel",
+    "role": "Young court official",
+    "path": "old_testament/daniel/daniel_young_court_official.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Esther",
+    "role": "Queen",
+    "path": "old_testament/esther/esther_queen.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Ruth",
+    "role": "Young adult",
+    "path": "old_testament/ruth/ruth_young.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Samuel",
+    "role": "Childhood",
+    "path": "old_testament/samuel/samuel_child.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Elisha",
+    "role": "Bearded prophet",
+    "path": "old_testament/elisha/elisha_prophet.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Elijah",
+    "role": "Bald prophet",
+    "path": "old_testament/elijah/elijah_bald_prophet.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Peter",
+    "role": "Adult disciple",
+    "path": "new_testament/peter/peter_disciple.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "New Testament"
+  },
+  {
+    "name": "Timothy",
+    "role": "Young believer",
+    "path": "new_testament/timothy/timothy_young.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "New Testament"
+  },
+  {
+    "name": "Paul",
+    "role": "Older missionary",
+    "path": "new_testament/paul/paul_older_missionary.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "New Testament"
+  },
+  {
+    "name": "Mary Magdalene",
+    "role": "Younger adult",
+    "path": "new_testament/mary_magdalene/mary_magdalene_young.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "New Testament"
+  },
+  {
+    "name": "Mary Magdalene",
+    "role": "Mature adult",
+    "path": "new_testament/mary_magdalene/mary_magdalene_mature.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "New Testament"
+  },
+  {
+    "name": "Martha",
+    "role": "Younger adult",
+    "path": "new_testament/martha/martha_young.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "New Testament"
+  },
+  {
+    "name": "Mary of Bethany",
+    "role": "Younger adult",
+    "path": "new_testament/mary_of_bethany/mary_of_bethany_young.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "New Testament"
+  },
+  {
+    "name": "Mary of Bethany",
+    "role": "Mature adult",
+    "path": "new_testament/mary_of_bethany/mary_of_bethany_mature.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "New Testament"
+  },
+  {
+    "name": "Paul",
+    "role": "Younger / early ministry depiction",
+    "path": "new_testament/paul/paul_early_ministry.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "New Testament"
+  },
+  {
+    "name": "Abraham",
+    "role": "Elderly patriarch",
+    "path": "old_testament/abraham/abraham_elderly.webp",
+    "age": "175 years",
+    "ageReference": "Genesis 25:7",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Isaac",
+    "role": "Younger adult",
+    "path": "old_testament/isaac/isaac_young.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Jacob",
+    "role": "Younger adult",
+    "path": "old_testament/jacob/jacob_young.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Isaac",
+    "role": "Elderly patriarch",
+    "path": "old_testament/isaac/isaac_elderly.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Jacob",
+    "role": "Elderly patriarch",
+    "path": "old_testament/jacob/jacob_elderly.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "David",
+    "role": "King / mature adult",
+    "path": "old_testament/david/david_king.webp",
+    "age": "about 70 years",
+    "ageReference": "2 Samuel 5:4",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Rachel",
+    "role": "Biblical character",
+    "path": "old_testament/rachel/rachel.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Eve",
+    "role": "Biblical character",
+    "path": "old_testament/eve/eve.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Enoch",
+    "role": "Biblical character",
+    "path": "old_testament/enoch/enoch.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Rebekah",
+    "role": "Biblical character",
+    "path": "old_testament/rebekah/rebekah.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Pharaoh",
+    "role": "Pharaoh during Joseph's time",
+    "path": "old_testament/pharaoh/pharaoh_joseph_time.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Noah",
+    "role": "Biblical character",
+    "path": "old_testament/noah/noah.webp",
+    "age": "950 years",
+    "ageReference": "Genesis 9:29",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Esau",
+    "role": "Biblical character",
+    "path": "old_testament/esau/esau.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Lot",
+    "role": "Biblical character",
+    "path": "old_testament/lot/lot.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Potiphar",
+    "role": "Biblical character",
+    "path": "old_testament/potiphar/potiphar.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Asenath",
+    "role": "Biblical character",
+    "path": "old_testament/asenath/asenath.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Laban",
+    "role": "Biblical character",
+    "path": "old_testament/laban/laban.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Adam",
+    "role": "Biblical character",
+    "path": "old_testament/adam/adam.webp",
+    "age": "930 years",
+    "ageReference": "Genesis 5:5",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Abel",
+    "role": "Biblical character",
+    "path": "old_testament/abel/abel.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Cain",
+    "role": "Biblical character",
+    "path": "old_testament/cain/cain.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Aaron",
+    "role": "Biblical character",
+    "path": "old_testament/aaron/aaron.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Hagar",
+    "role": "Biblical character",
+    "path": "old_testament/hagar/hagar.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Judah",
+    "role": "Biblical character",
+    "path": "old_testament/judah/judah.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Shem",
+    "role": "Biblical character",
+    "path": "old_testament/shem/shem.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Potiphar's Wife",
+    "role": "Biblical character",
+    "path": "old_testament/potiphars_wife/potiphars_wife.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Sarah",
+    "role": "Biblical character",
+    "path": "old_testament/sarah/sarah.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Reuben",
+    "role": "Biblical character",
+    "path": "old_testament/reuben/reuben.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Melchizedek",
+    "role": "Biblical character",
+    "path": "old_testament/melchizedek/melchizedek.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Benjamin",
+    "role": "Biblical character",
+    "path": "old_testament/benjamin/benjamin.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Nimrod",
+    "role": "Biblical character",
+    "path": "old_testament/nimrod/nimrod.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Ham",
+    "role": "Biblical character",
+    "path": "old_testament/ham/ham.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Leah",
+    "role": "Biblical character",
+    "path": "old_testament/leah/leah.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Tamar",
+    "role": "Biblical character",
+    "path": "old_testament/tamar/tamar.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Dinah",
+    "role": "Biblical character",
+    "path": "old_testament/dinah/dinah.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Japheth",
+    "role": "Biblical character",
+    "path": "old_testament/japheth/japheth.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  },
+  {
+    "name": "Ishmael",
+    "role": "Biblical character",
+    "path": "old_testament/ishmael/ishmael.webp",
+    "age": "Not recorded in Scripture",
+    "ageReference": "",
+    "testament": "Old Testament"
+  }
+]
