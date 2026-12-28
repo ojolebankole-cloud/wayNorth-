@@ -105,7 +105,10 @@ class ScriptureCompositionPlan {
       cursor = offset;
     }
     buffer.write(original.substring(cursor));
-    return buffer.toString();
+    return buffer.toString().replaceAll(
+      RegExp(r'[ \\t]*\\n[ \\t]*'),
+      '\\n',
+    );
   }
 }
 

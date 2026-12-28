@@ -29,7 +29,13 @@ void main() {
 
       expect(find.text('Desktop content'), findsOneWidget);
       expect(find.byType(Opacity), findsNothing);
-      expect(find.byType(Transform), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(WayNorthDesktopReveal),
+          matching: find.byType(Transform),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('desktop reveal settles to its child after the entrance',

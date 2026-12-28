@@ -4,6 +4,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:waynorth_home_experience/main.dart';
 import 'package:waynorth_home_experience/core/waynorth_icons.dart';
 
+Future<void> _pumpDashboard(WidgetTester tester) async {
+  await tester.pumpWidget(const WayNorthApp());
+  await tester.pump();
+
+  // Enter the real dashboard through the welcome screen.
+  await tester.tap(find.text('Skip'));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 700));
+}
+
 void main() {
   testWidgets('WAY/NORTH home screen renders its main mobile dashboard',
       (tester) async {
@@ -12,7 +22,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const WayNorthApp());
+    await _pumpDashboard(tester);
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 1000));
 
@@ -26,7 +36,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const WayNorthApp());
+    await _pumpDashboard(tester);
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 1000));
 
@@ -50,7 +60,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const WayNorthApp());
+    await _pumpDashboard(tester);
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 500));
 
@@ -86,7 +96,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const WayNorthApp());
+    await _pumpDashboard(tester);
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 500));
 
@@ -118,7 +128,7 @@ void main() {
     ]) {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
-      await tester.pumpWidget(const WayNorthApp());
+      await _pumpDashboard(tester);
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 1000));
       expect(find.text('Stay close to the Word.'), findsOneWidget);
@@ -137,7 +147,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const WayNorthApp());
+    await _pumpDashboard(tester);
     await tester.pump(const Duration(milliseconds: 100));
 
     final strip = tester.widget<Container>(
@@ -161,7 +171,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const WayNorthApp());
+    await _pumpDashboard(tester);
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 500));
 
@@ -187,7 +197,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const WayNorthApp());
+    await _pumpDashboard(tester);
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 600));
 
@@ -213,7 +223,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const WayNorthApp());
+    await _pumpDashboard(tester);
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 500));
 
@@ -234,7 +244,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const WayNorthApp());
+    await _pumpDashboard(tester);
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 500));
 
@@ -252,7 +262,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const WayNorthApp());
+    await _pumpDashboard(tester);
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('Search Scripture').first);
     await tester.pump(const Duration(milliseconds: 350));
@@ -269,7 +279,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const WayNorthApp());
+    await _pumpDashboard(tester);
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.byTooltip('WAY/NORTH menu'));
     await tester.pump(const Duration(milliseconds: 350));

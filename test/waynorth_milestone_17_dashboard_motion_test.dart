@@ -19,7 +19,13 @@ void main() {
       );
 
       expect(find.text('Insight panel'), findsOneWidget);
-      expect(find.byType(MouseRegion), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(WayNorthDesktopHover),
+          matching: find.byType(MouseRegion),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('reduced motion keeps hover surface stable', (tester) async {

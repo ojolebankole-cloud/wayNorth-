@@ -70,8 +70,20 @@ void main() {
       );
 
       expect(find.text('WAY/NORTH'), findsOneWidget);
-      expect(find.byType(IgnorePointer), findsOneWidget);
-      expect(find.byType(ExcludeSemantics), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(WayNorthDesktopAtmosphere),
+          matching: find.byType(IgnorePointer),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(WayNorthDesktopAtmosphere),
+          matching: find.byType(ExcludeSemantics),
+        ),
+        findsOneWidget,
+      );
     });
   });
 }

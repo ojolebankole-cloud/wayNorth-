@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:waynorth_home_experience/daily_scripture/daily_scripture_photography_engine.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   ScripturePhoto photo({
     required String id,
     required String orientation,
