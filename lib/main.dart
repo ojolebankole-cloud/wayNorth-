@@ -645,19 +645,21 @@ class _NorthMetric extends StatelessWidget {
 
 class _NorthDeviceSurface extends StatelessWidget {
   final VoidCallback onTap; const _NorthDeviceSurface({required this.onTap});
-  @override Widget build(BuildContext context)=>_NorthGlass(radius:22,padding:const EdgeInsets.all(16),child:Row(children:[
-    Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
-      const Text('YOUR LIBRARY',style:TextStyle(fontSize:8,letterSpacing:1.3,fontWeight:FontWeight.w800,color:grey)),
-      const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Icon(Icons.menu_book_rounded,size:23,color:coral),SizedBox(height:7),
-        Text('Books of the Bible',style:TextStyle(fontSize:14,fontWeight:FontWeight.w700,color:ink)),
-        SizedBox(height:3),Text('66 books · Old & New Testament',style:TextStyle(fontSize:8,color:grey)),
-      ]),
-      const Row(children:[Icon(Icons.check_circle,size:11,color:green),SizedBox(width:5),Text('Ready to explore',style:TextStyle(fontFamily:'DancingScript',fontSize:12,color:grey))]),
+  @override Widget build(BuildContext context)=>_NorthGlass(radius:22,padding:const EdgeInsets.all(12),child:Row(children:[
+    Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.center,children:[
+      const Text('YOUR LIBRARY',maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:8,letterSpacing:1.1,fontWeight:FontWeight.w800,color:grey)),
+      const SizedBox(height:7),
+      const Icon(Icons.menu_book_rounded,size:21,color:coral),
+      const SizedBox(height:4),
+      const Text('Books of the Bible',maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:11,fontWeight:FontWeight.w700,color:ink)),
+      const SizedBox(height:2),
+      const Text('66 books · Old & New Testament',maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:7,color:grey)),
+      const SizedBox(height:6),
+      const Row(children:[Icon(Icons.check_circle,size:10,color:green),SizedBox(width:4),Flexible(child:Text('Ready to explore',maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(fontFamily:'DancingScript',fontSize:10,color:grey)))]),
     ])),
-    const SizedBox(width:6),MouseRegion(cursor:SystemMouseCursors.click,child:GestureDetector(onTap:onTap,
-      child:Container(width:76,height:94,decoration:BoxDecoration(color:const Color(0xFFF5F2ED),borderRadius:BorderRadius.circular(18)),
-        child:const Icon(Icons.auto_stories_rounded,size:43,color:Color(0xFFB9A58D))))),
+    const SizedBox(width:5),MouseRegion(cursor:SystemMouseCursors.click,child:GestureDetector(onTap:onTap,
+      child:Container(width:52,height:66,decoration:BoxDecoration(color:const Color(0xFFF5F2ED),borderRadius:BorderRadius.circular(15)),
+        child:const Icon(Icons.auto_stories_rounded,size:31,color:Color(0xFFB9A58D))))),
   ]));
 }
 
@@ -671,9 +673,9 @@ class _NorthDarkSurface extends StatelessWidget {
         Row(children:[const Text('RECENT DISCOVERY',style:TextStyle(fontSize:8,letterSpacing:1.3,fontWeight:FontWeight.w800,color:Color(0xFFB9B5B1))),const Spacer(),Icon(Icons.north_east,size:13,color:Colors.white.withOpacity(.7))]),
         const SizedBox(height:5),Text(passage, maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontFamily:'CaacupeOne',fontSize:14,fontWeight:FontWeight.w700,color:white)),
         const Spacer(),Row(crossAxisAlignment:CrossAxisAlignment.end,children:[
-          Text('${(progress*100).round()}%',style:const TextStyle(fontSize:34,height:.9,letterSpacing:-2,fontWeight:FontWeight.w700,color:white)),
-          const SizedBox(width:5),const Padding(padding:EdgeInsets.only(bottom:3),child:Text('daily rhythm',style:TextStyle(fontSize:8,color:Color(0xFFB9B5B1)))),
-          const Spacer(),SizedBox(width:104,height:58,child:Lottie.asset('assets/animations/wave_accent.json',fit:BoxFit.contain,repeat:true)),
+          Text('${(progress*100).round()}%',style:const TextStyle(fontSize:27,height:.9,letterSpacing:-1.5,fontWeight:FontWeight.w700,color:white)),
+          const SizedBox(width:4),const Flexible(child:Text('daily rhythm',maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:7,color:Color(0xFFB9B5B1)))),
+          const SizedBox(width:4),Expanded(child:SizedBox(height:42,child:Lottie.asset('assets/animations/wave_accent.json',fit:BoxFit.contain,repeat:true))),
         ]),
       ]),
     ])))));
@@ -1028,12 +1030,12 @@ class _MenuEntryState extends State<_MenuEntry>{bool hover=false;
     onEnter:(_)=>setState(()=>hover=true),onExit:(_)=>setState(()=>hover=false),
     child:AnimatedContainer(duration:const Duration(milliseconds:160),margin:const EdgeInsets.symmetric(vertical:3),
       decoration:BoxDecoration(color:hover?coralSoft:Colors.transparent,borderRadius:BorderRadius.circular(14)),
-      child:ListTile(dense:true,contentPadding:const EdgeInsets.symmetric(horizontal:9,vertical:1),
+      child:Material(color:Colors.transparent,borderRadius:BorderRadius.circular(14),child:ListTile(dense:true,contentPadding:const EdgeInsets.symmetric(horizontal:9,vertical:1),
         leading:Container(width:35,height:35,decoration:BoxDecoration(color:hover?white:const Color(0xFFF0EFEC),borderRadius:BorderRadius.circular(11)),
           child:Icon(widget.icon,size:17,color:hover?coral:ink)),
         title:Text(widget.title,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w800,color:ink)),
         subtitle:Text(widget.subtitle,style:const TextStyle(fontSize:9,color:grey)),
-        trailing:const Icon(Icons.chevron_right_rounded,size:17,color:grey),onTap:widget.onTap)));
+        trailing:const Icon(Icons.chevron_right_rounded,size:17,color:grey),onTap:widget.onTap))));
 }
 
 class _WeekStrip extends StatelessWidget {
