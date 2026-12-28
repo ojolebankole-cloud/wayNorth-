@@ -903,7 +903,7 @@ class _BibleVerseCarouselState extends State<_BibleVerseCarousel> {
                         shape:BoxShape.circle,
                         border:Border.all(color:white.withOpacity(.07),width:28)))),
                   Padding(
-                    padding:const EdgeInsets.fromLTRB(22,16,22,15),
+                    padding:const EdgeInsets.fromLTRB(22,14,22,13),
                     child:Column(
                       crossAxisAlignment:CrossAxisAlignment.start,
                       children:[
