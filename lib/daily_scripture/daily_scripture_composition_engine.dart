@@ -106,8 +106,8 @@ class ScriptureCompositionPlan {
     }
     buffer.write(original.substring(cursor));
     return buffer.toString().replaceAll(
-      RegExp(r'[ \\t]*\\n[ \\t]*'),
-      '\\n',
+      RegExp(r'[ \t]*\n[ \t]*'),
+      '\n',
     );
   }
 }

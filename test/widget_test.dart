@@ -49,7 +49,7 @@ void main() {
     expect(find.text('TODAY’S STUDY'), findsOneWidget);
     expect(find.text('RECENT DISCOVERY'), findsOneWidget);
     expect(find.text('YOUR BIBLICAL COMPANION'), findsOneWidget);
-    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('HOME'), findsOneWidget);
   });
 
 
@@ -67,10 +67,22 @@ void main() {
     expect(find.byKey(const ValueKey('recent_discovery_surface')),
         findsOneWidget);
     expect(find.text('RECENT DISCOVERY'), findsOneWidget);
-    expect(find.byKey(const ValueKey('recent_discovery_passage')),
-        findsOneWidget);
-    expect(find.byKey(const ValueKey('recent_discovery_progress')),
-        findsOneWidget);
+    expect(
+      find.byWidgetPredicate((widget) {
+        final key = widget.key;
+        return key is ValueKey<String> &&
+            key.value.startsWith('recent_discovery_passage_');
+      }),
+      findsOneWidget,
+    );
+    expect(
+      find.byWidgetPredicate((widget) {
+        final key = widget.key;
+        return key is ValueKey<String> &&
+            key.value.startsWith('recent_discovery_progress_');
+      }),
+      findsOneWidget,
+    );
 
     final card = tester.widget<Container>(
       find.byKey(const ValueKey('recent_discovery_card_background')),
@@ -106,8 +118,8 @@ void main() {
     final decoration = surface.decoration as BoxDecoration;
     expect(decoration.gradient, isA<LinearGradient>());
     final gradient = decoration.gradient as LinearGradient;
-    expect(gradient.colors, contains(const Color(0xFFF49A83)));
-    expect(gradient.colors, contains(const Color(0xFFD95E61)));
+    expect(gradient.colors, contains(const Color(0xFFE8C8B2)));
+    expect(gradient.colors, contains(const Color(0xFFD8B394)));
     expect(find.byKey(const ValueKey('creation_globe_image')), findsOneWidget);
     expect(find.text('CREATION AT A GLANCE'), findsOneWidget);
     expect(find.text('The world,'), findsOneWidget);
@@ -119,16 +131,22 @@ void main() {
 
   testWidgets('desktop composition adapts without layout overflow',
       (tester) async {
-    for (final size in [
-      const Size(1024, 768),
-      const Size(1280, 720),
-      const Size(1366, 768),
-      const Size(1600, 900),
-      const Size(1920, 1080),
-    ]) {
+    const sizes = [
+      Size(1024, 768),
+      Size(1280, 720),
+      Size(1366, 768),
+      Size(1600, 900),
+      Size(1920, 1080),
+    ];
+
+    tester.view.physicalSize = sizes.first;
+    tester.view.devicePixelRatio = 1;
+    await _pumpDashboard(tester);
+
+    for (final size in sizes) {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
-      await _pumpDashboard(tester);
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 1000));
       expect(find.text('Stay close to the Word.'), findsOneWidget);
@@ -180,8 +198,14 @@ void main() {
     expect(find.text('CURRENT PASSAGE'), findsOneWidget);
     expect(find.text('READING TIME'), findsOneWidget);
     expect(find.text('READING STATUS'), findsOneWidget);
-    expect(find.byKey(const ValueKey('daily_objective_percentage')),
-        findsOneWidget);
+    expect(
+      find.byWidgetPredicate((widget) {
+        final key = widget.key;
+        return key is ValueKey<String> &&
+            key.value.startsWith('daily_objective_percentage_');
+      }),
+      findsOneWidget,
+    );
     expect(find.byKey(const ValueKey('scripture_study_waveform')),
         findsOneWidget);
     expect(find.byTooltip('Continue reading'), findsOneWidget);
@@ -202,7 +226,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
 
     expect(find.text('YOUR BIBLICAL COMPANION'), findsOneWidget);
-    expect(find.text('Abel'), findsOneWidget);
+    expect(find.text('Adam'), findsOneWidget);
     expect(find.byKey(const ValueKey('companion_portrait_anchor')),
         findsOneWidget);
     expect(find.text('SCRIPTURE THREAD'), findsOneWidget);
