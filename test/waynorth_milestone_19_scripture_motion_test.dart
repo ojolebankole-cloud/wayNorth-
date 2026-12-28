@@ -11,8 +11,8 @@ void main() {
   });
 
   testWidgets('desktop Scripture reveal animates its content', (tester) async {
-    await tester.view.setPhysicalSize(const Size(1440, 900));
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
@@ -35,8 +35,8 @@ void main() {
   });
 
   testWidgets('mobile Scripture reveal remains static', (tester) async {
-    await tester.view.setPhysicalSize(const Size(430, 900));
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 

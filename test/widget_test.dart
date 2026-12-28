@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show BoxDecoration, Color, LinearGradient, LinearProgressIndicator, TextField, ValueKey;
+import 'package:flutter/material.dart';
 import 'dart:ui' show Size;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:waynorth_home_experience/main.dart';

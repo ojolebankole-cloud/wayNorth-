@@ -499,8 +499,8 @@ class _DomePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, radius + size.height * .16);
     final radius = size.width * .51;
+    final center = Offset(size.width / 2, radius + size.height * .16);
     final outer = Paint()
       ..color = Colors.white.withOpacity(.50)
       ..style = PaintingStyle.stroke

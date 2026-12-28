@@ -169,7 +169,7 @@ class DailyScriptureCompositionEngine {
     final light=r.photo.brightness=='dark'||r.photo.contrastTreatment.contains('light-text')||r.photo.contrastTreatment.contains('dark-scrim');
     final scrim = r.photo.brightness == 'bright' ? .30 : (r.photo.visualDensity == 'high' ? .24 : .12);
     final emphasis=_emphasis(r.text);
-    final firstWord=RegExp(r"^[\s\"'“‘(]*([\w’'-]+)").firstMatch(r.text)?.group(1);
+    final firstWord=RegExp(r"""^[\s"'“‘(]*([\w’'-]+)""").firstMatch(r.text)?.group(1);
     return ScriptureCompositionPlan(composition:c,fontSize:size,alignment:c.alignment,region:region,lineBreaks:_lineBreakOffsets(r.text,width,size),textWidth:width,textHeight:height,referencePlacement:c.referencePlacement,motion:r.reducedMotion?'none':c.motion,decoration:c.decoration,emphasisRanges:emphasis,dropCap:c.dropCap&&firstWord!=null?String.fromCharCode(firstWord.runes.first):null,splitAtWord:c.split?(words/2).ceil():null,isLightText:light,scrimOpacity:scrim);
   }
   ScriptureTextRegion _adaptRegion(ScriptureTextRegion preferred,ScripturePhoto photo){

@@ -2322,7 +2322,7 @@ class _PassageResult extends StatelessWidget {
 
 class _WayNorthCommandMenu extends StatelessWidget {
   final ValueChanged<String> onSelect;const _WayNorthCommandMenu({required this.onSelect});
-  Widget _entry(int order, {required IconData icon, required String title,
+  Widget _entry(BuildContext context, int order, {required IconData icon, required String title,
     required String subtitle, required VoidCallback onTap}) {
     final entry = _MenuEntry(icon: icon, title: title, subtitle: subtitle, onTap: onTap);
     if (MediaQuery.sizeOf(context).width < 850) return entry;
@@ -2348,16 +2348,16 @@ class _WayNorthCommandMenu extends StatelessWidget {
             SizedBox(height:3),Text('A little more to explore',style:TextStyle(fontSize:16,fontWeight:FontWeight.w800,color:ink)),
           ])),IconButton(onPressed:()=>Navigator.pop(context),icon:const Icon(WayNorthIcons.x,color:grey)),
         ])),
-        _entry(0, icon:WayNorthIcons.bookOpenText,title:'Reading rhythm',subtitle:'Your progress, streak and next chapter',onTap:()=>onSelect('Reading rhythm')),
-        _entry(1, icon:WayNorthIcons.bookmarks,title:'Saved passages',subtitle:'Return to words worth keeping',onTap:()=>onSelect('Saved passages')),
-        _entry(2, icon:WayNorthIcons.heart,title:'Your companion',subtitle:'Choose who walks alongside you',onTap:()=>onSelect('Choose your companion')),
-        _entry(3, icon:WayNorthIcons.palette,title:'Appearance & ambience',subtitle:'Make your study space feel like yours',onTap:()=>onSelect('Appearance & ambience')),
-        _entry(4, icon:WayNorthIcons.magnifyingGlass,title:'Search Scripture',subtitle:'Find a passage, word or theme',onTap:()=>onSelect('Search Scripture')),
-        _entry(5, icon:WayNorthIcons.chartLine,title:'Biblical timeline',subtitle:'Follow the story across generations',onTap:()=>onSelect('Biblical Timeline')),
-        _entry(6, icon:WayNorthIcons.globe,title:'Scripture explorer',subtitle:'Places, journeys and geography',onTap:()=>onSelect('Scripture Explorer')),
-        _entry(7, icon:WayNorthIcons.chartLineUp,title:'Reading insights',subtitle:'See your rhythm and progress',onTap:()=>onSelect('Reading Insights')),
-        _entry(8, icon:WayNorthIcons.sparkle,title:'Daily Scripture',subtitle:'A verse and reflection for today',onTap:()=>onSelect('Daily Scripture')),
-        _entry(9, icon:WayNorthIcons.lightning,title:'Quick actions',subtitle:'Shortcuts to your everyday tools',onTap:()=>onSelect('Quick Actions')),
+        _entry(context, 0, icon:WayNorthIcons.bookOpenText,title:'Reading rhythm',subtitle:'Your progress, streak and next chapter',onTap:()=>onSelect('Reading rhythm')),
+        _entry(context, 1, icon:WayNorthIcons.bookmarks,title:'Saved passages',subtitle:'Return to words worth keeping',onTap:()=>onSelect('Saved passages')),
+        _entry(context, 2, icon:WayNorthIcons.heart,title:'Your companion',subtitle:'Choose who walks alongside you',onTap:()=>onSelect('Choose your companion')),
+        _entry(context, 3, icon:WayNorthIcons.palette,title:'Appearance & ambience',subtitle:'Make your study space feel like yours',onTap:()=>onSelect('Appearance & ambience')),
+        _entry(context, 4, icon:WayNorthIcons.magnifyingGlass,title:'Search Scripture',subtitle:'Find a passage, word or theme',onTap:()=>onSelect('Search Scripture')),
+        _entry(context, 5, icon:WayNorthIcons.chartLine,title:'Biblical timeline',subtitle:'Follow the story across generations',onTap:()=>onSelect('Biblical Timeline')),
+        _entry(context, 6, icon:WayNorthIcons.globe,title:'Scripture explorer',subtitle:'Places, journeys and geography',onTap:()=>onSelect('Scripture Explorer')),
+        _entry(context, 7, icon:WayNorthIcons.chartLineUp,title:'Reading insights',subtitle:'See your rhythm and progress',onTap:()=>onSelect('Reading Insights')),
+        _entry(context, 8, icon:WayNorthIcons.sparkle,title:'Daily Scripture',subtitle:'A verse and reflection for today',onTap:()=>onSelect('Daily Scripture')),
+        _entry(context, 9, icon:WayNorthIcons.lightning,title:'Quick actions',subtitle:'Shortcuts to your everyday tools',onTap:()=>onSelect('Quick Actions')),
         const SizedBox(height:9),Container(height:1,color:const Color(0xFFECEAE6)),
         Padding(padding:const EdgeInsets.fromLTRB(7,10,7,1),child:Row(children:[
           const Icon(WayNorthIcons.lightbulb,size:14,color:champagneRoseGold),const SizedBox(width:7),
@@ -2758,9 +2758,9 @@ class _LibraryCard extends StatelessWidget {
             stops: [0, .48, 1],
           ),
           borderRadius: BorderRadius.circular(25),
-          border: Border.all(color: const lightChampagne.withOpacity(.82), width: 1.15),
+          border: Border.all(color: lightChampagne.withOpacity(.82), width: 1.15),
           boxShadow: [
-            BoxShadow(color: const warmBronze.withOpacity(.18), blurRadius: 22, offset: const Offset(0, 7)),
+            BoxShadow(color: warmBronze.withOpacity(.18), blurRadius: 22, offset: const Offset(0, 7)),
           ],
         ),
         child: LayoutBuilder(builder: (context, box) {
