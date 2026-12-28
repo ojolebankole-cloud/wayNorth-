@@ -2842,7 +2842,7 @@ class _LibraryCard extends StatelessWidget {
               )),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(17, 14, 16, 13),
+              padding: const EdgeInsets.fromLTRB(17, 14, 16, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
