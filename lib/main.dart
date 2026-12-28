@@ -97,7 +97,16 @@ class _WayNorthHomeState extends State<WayNorthHome> with TickerProviderStateMix
   double _readingProgress = 0;
   Timer? _readingClock;
   BiblicalCharacter? get character =>
-      _characters.isEmpty ? null : _characters[_selectedCharacter];
+      _characters.isEmpty
+          ? const BiblicalCharacter(
+              name: 'Adam',
+              role: 'Biblical character',
+              path: 'old_testament/adam/adam.webp',
+              age: '930 years',
+              ageReference: 'Genesis 5:5',
+              testament: 'Old Testament',
+            )
+          : _characters[_selectedCharacter];
 
   @override
   void initState() {
@@ -505,7 +514,7 @@ class _WayNorthHomeState extends State<WayNorthHome> with TickerProviderStateMix
         Expanded(child: LayoutBuilder(builder: (context, contentViewport) {
           final workspaceHeight = narrowDesktop
               ? 1018.0
-              : (contentViewport.maxHeight - 52).clamp(470.0, 610.0).toDouble();
+              : (contentViewport.maxHeight - 48).clamp(470.0, 610.0).toDouble();
           return SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.only(bottom: 146),
