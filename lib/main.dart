@@ -484,7 +484,7 @@ class _DesktopWelcomeBarState extends State<_DesktopWelcomeBar> {
     final hour=_now.hour; final greeting=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
     final date=MaterialLocalizations.of(context).formatFullDate(_now); final time=TimeOfDay.fromDateTime(_now).format(context);
     return Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      Container(minHeight:82,padding:const EdgeInsets.symmetric(horizontal:18,vertical:10),decoration:BoxDecoration(color:white.withOpacity(.76),borderRadius:BorderRadius.circular(20),border:Border.all(color:Colors.white),boxShadow:[BoxShadow(color:ink.withOpacity(.035),blurRadius:18,offset:const Offset(0,5))]),
+      Container(constraints:const BoxConstraints(minHeight:82),padding:const EdgeInsets.symmetric(horizontal:18,vertical:10),decoration:BoxDecoration(color:white.withOpacity(.76),borderRadius:BorderRadius.circular(20),border:Border.all(color:Colors.white),boxShadow:[BoxShadow(color:ink.withOpacity(.035),blurRadius:18,offset:const Offset(0,5))]),
       child:Row(children:[
         Container(width:42,height:42,decoration:BoxDecoration(color:coralSoft,borderRadius:BorderRadius.circular(14)),child:const Icon(Icons.wb_sunny_outlined,color:coral,size:21)),const SizedBox(width:12),
         Expanded(flex:5,child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.center,children:[Text('$greeting, welcome back',style:const TextStyle(fontFamily:'SpaceGrotesk',fontSize:15,fontWeight:FontWeight.w700,color:ink)),Text('$date  ·  Your quiet space to explore the Word',style:const TextStyle(fontSize:9,color:grey))])),
@@ -496,7 +496,7 @@ class _DesktopWelcomeBarState extends State<_DesktopWelcomeBar> {
         const SizedBox(width:8),IconButton(tooltip:_weatherError??'Refresh location and weather',onPressed:()=>_refreshWeather(retryPlaceLookup:true),icon:Icon(_loading?Icons.hourglass_top_rounded:Icons.refresh_rounded,size:17,color:grey),visualDensity:VisualDensity.compact),
         const SizedBox(width:8),Text(time,style:const TextStyle(fontFamily:'SmoochSans',fontSize:25,fontWeight:FontWeight.w700,color:ink)),const SizedBox(width:6),const Text('LOCAL TIME',style:TextStyle(fontSize:7,letterSpacing:1.1,fontWeight:FontWeight.w800,color:grey)),
       ])),
-      const Padding(padding:EdgeInsets.only(top:4,right:8),
+      Padding(padding:const EdgeInsets.only(top:4,right:8),
         child:Align(alignment:Alignment.centerRight,
           child:Wrap(alignment:WrapAlignment.end,crossAxisAlignment:WrapCrossAlignment.center,spacing:8,children:[
             InkWell(onTap:()=>launchUrl(Uri.parse('https://open-meteo.com/')),
@@ -1234,7 +1234,7 @@ class _DesktopCharacterPanel extends StatelessWidget {
                 cursor: SystemMouseCursors.click,
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: () { interaction.forward(from: 0); onExplore(); },
+                  onTap: () { interaction.forward(from: 0); onChoose(); },
                   child: Image.asset('$avatarRoot${character!.path}',
                     fit: BoxFit.contain, alignment: Alignment.bottomCenter,
                     errorBuilder: (_, __, ___) => const Icon(Icons.person, size: 160, color: grey)),
@@ -2041,7 +2041,7 @@ class _DockDomePainter extends CustomPainter {
     final path=Path()..moveTo(0,size.height)..lineTo(0,48)..quadraticBezierTo(size.width*.5,-20,size.width,48)..lineTo(size.width,size.height)..close();
     canvas.drawShadow(path,Colors.black.withOpacity(.16),18,true);
     canvas.drawPath(path,Paint()..shader=const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xA8FFFFFF),Color(0x78F3F2F0)]).createShader(Offset.zero&size));
-    canvas.drawPath(path,Paint()..style=PaintingStyle.stroke..strokeWidth:1..color=Colors.white.withOpacity(.95));
+    canvas.drawPath(path,Paint()..style=PaintingStyle.stroke..strokeWidth=1..color=Colors.white.withOpacity(.95));
   }
   @override bool shouldRepaint(covariant _DockDomePainter old)=>false;
 }
