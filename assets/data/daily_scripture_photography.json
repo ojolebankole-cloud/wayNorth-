@@ -1,0 +1,2305 @@
+{
+  "schemaVersion": 2,
+  "collection": "WAY/NORTH Daily Scripture Photography",
+  "description": "A curated 59-image WebP library for daily Scripture editions. Text zones and focal points are editorial placement guidance, not guaranteed pixel masks; composition must re-check final crops and contrast.",
+  "imageCount": 59,
+  "sourceCollections": {
+    "originalBundled": 20,
+    "userSuppliedWebP": 39
+  },
+  "photos": [
+    {
+      "id": "worship-gathering-wide",
+      "asset": "assets/images/journey_slideshow/pexels-caleboquendo-13169935.webp",
+      "width": 1920,
+      "height": 1280,
+      "orientation": "landscape",
+      "brightness": "dark",
+      "palette": [
+        "#17243B",
+        "#D5E4F2",
+        "#F4F5F6"
+      ],
+      "subjects": [
+        "worship",
+        "congregation",
+        "raised-hands",
+        "church-lights"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-right",
+        "top-centre"
+      ],
+      "contrastTreatment": "light-text-with-soft-dark-scrim",
+      "mood": [
+        "worshipful",
+        "communal",
+        "joyful"
+      ],
+      "visualDensity": "high",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "worship-gathering-portrait",
+      "asset": "assets/images/journey_slideshow/pexels-caleboquendo-15689008.webp",
+      "width": 1280,
+      "height": 1920,
+      "orientation": "portrait",
+      "brightness": "dark",
+      "palette": [
+        "#071B4B",
+        "#174B9A",
+        "#E8EEF9"
+      ],
+      "subjects": [
+        "worship",
+        "congregation",
+        "raised-hands",
+        "stage-lights"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-centre"
+      ],
+      "textZones": [
+        "upper-centre",
+        "upper-left"
+      ],
+      "contrastTreatment": "light-text-with-soft-dark-scrim",
+      "mood": [
+        "worshipful",
+        "communal",
+        "energetic"
+      ],
+      "visualDensity": "high",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "worship-cross-stage",
+      "asset": "assets/images/journey_slideshow/pexels-caleboquendo-15689010.webp",
+      "width": 1920,
+      "height": 1234,
+      "orientation": "landscape",
+      "brightness": "bright",
+      "palette": [
+        "#1457B8",
+        "#DCEBFF",
+        "#E9A65D"
+      ],
+      "subjects": [
+        "worship",
+        "cross",
+        "congregation",
+        "raised-hands"
+      ],
+      "subjectPosition": "centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-right"
+      ],
+      "contrastTreatment": "dark-text-or-local-scrim",
+      "mood": [
+        "worshipful",
+        "hopeful",
+        "communal"
+      ],
+      "visualDensity": "high",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "worship-purple-light",
+      "asset": "assets/images/journey_slideshow/pexels-caleboquendo-34611898.webp",
+      "width": 1280,
+      "height": 1920,
+      "orientation": "portrait",
+      "brightness": "dark",
+      "palette": [
+        "#24134C",
+        "#8D3DB8",
+        "#F4C8E9"
+      ],
+      "subjects": [
+        "worship",
+        "congregation",
+        "purple-stage-lights"
+      ],
+      "subjectPosition": "lower-left",
+      "negativeSpace": [
+        "upper-centre",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-centre",
+        "upper-right"
+      ],
+      "contrastTreatment": "light-text-with-soft-dark-scrim",
+      "mood": [
+        "worshipful",
+        "expressive",
+        "energetic"
+      ],
+      "visualDensity": "medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.28,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "worship-blue-silhouette",
+      "asset": "assets/images/journey_slideshow/pexels-caleboquendo-34612562.webp",
+      "width": 1920,
+      "height": 1280,
+      "orientation": "landscape",
+      "brightness": "dark",
+      "palette": [
+        "#071D39",
+        "#0C68B9",
+        "#B8DDF8"
+      ],
+      "subjects": [
+        "worship",
+        "silhouette",
+        "raised-hands",
+        "blue-stage-lights"
+      ],
+      "subjectPosition": "centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-right"
+      ],
+      "contrastTreatment": "light-text-with-soft-dark-scrim",
+      "mood": [
+        "reflective",
+        "worshipful",
+        "intimate"
+      ],
+      "visualDensity": "high",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "worship-kneeling-portrait",
+      "asset": "assets/images/journey_slideshow/pexels-caleboquendo-39006371.webp",
+      "width": 1280,
+      "height": 1920,
+      "orientation": "portrait",
+      "brightness": "dark",
+      "palette": [
+        "#142B55",
+        "#6EA6E5",
+        "#E9EDF5"
+      ],
+      "subjects": [
+        "worship",
+        "kneeling-person",
+        "church-stage"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-centre"
+      ],
+      "textZones": [
+        "upper-centre",
+        "upper-left"
+      ],
+      "contrastTreatment": "light-text-with-soft-dark-scrim",
+      "mood": [
+        "humble",
+        "prayerful",
+        "quiet"
+      ],
+      "visualDensity": "medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "bible-still-life-botanical",
+      "asset": "assets/images/journey_slideshow/pexels-chris-liu-753004655-23021427.webp",
+      "width": 1440,
+      "height": 1920,
+      "orientation": "portrait",
+      "brightness": "bright",
+      "palette": [
+        "#E6E1D5",
+        "#AEB6A3",
+        "#765B43"
+      ],
+      "subjects": [
+        "open-bible",
+        "botanical",
+        "still-life"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-centre",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-centre",
+        "upper-left",
+        "upper-right"
+      ],
+      "contrastTreatment": "dark-text",
+      "mood": [
+        "peaceful",
+        "contemplative",
+        "gentle"
+      ],
+      "visualDensity": "medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "prayer-cross-wall",
+      "asset": "assets/images/journey_slideshow/pexels-ivan-s-8955515.webp",
+      "width": 1920,
+      "height": 1281,
+      "orientation": "landscape",
+      "brightness": "bright",
+      "palette": [
+        "#E7E6E2",
+        "#B8B8B4",
+        "#4B4B48"
+      ],
+      "subjects": [
+        "praying-person",
+        "wall-cross",
+        "portrait-from-behind"
+      ],
+      "subjectPosition": "left",
+      "negativeSpace": [
+        "right",
+        "upper-right"
+      ],
+      "textZones": [
+        "right",
+        "upper-right"
+      ],
+      "contrastTreatment": "dark-text",
+      "mood": [
+        "personal",
+        "prayerful",
+        "intimate"
+      ],
+      "visualDensity": "medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.28,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "hands-bible-prayer",
+      "asset": "assets/images/journey_slideshow/pexels-jibarofoto-2258251.webp",
+      "width": 1920,
+      "height": 1280,
+      "orientation": "landscape",
+      "brightness": "dark",
+      "palette": [
+        "#171918",
+        "#8C8B80",
+        "#D7D3C7"
+      ],
+      "subjects": [
+        "open-bible",
+        "praying-hands"
+      ],
+      "subjectPosition": "centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-right"
+      ],
+      "contrastTreatment": "light-text-with-soft-dark-scrim",
+      "mood": [
+        "devotional",
+        "quiet",
+        "focused"
+      ],
+      "visualDensity": "medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "cross-desert-dusk",
+      "asset": "assets/images/journey_slideshow/pexels-juliano-couto-1542707-10916607.webp",
+      "width": 1920,
+      "height": 1280,
+      "orientation": "landscape",
+      "brightness": "dark",
+      "palette": [
+        "#10162C",
+        "#6A4D43",
+        "#C37B4A"
+      ],
+      "subjects": [
+        "wooden-cross",
+        "open-landscape",
+        "dusk"
+      ],
+      "subjectPosition": "right",
+      "negativeSpace": [
+        "left",
+        "upper-left",
+        "upper-centre"
+      ],
+      "textZones": [
+        "left",
+        "upper-left"
+      ],
+      "contrastTreatment": "light-text",
+      "mood": [
+        "solemn",
+        "hopeful",
+        "cinematic"
+      ],
+      "visualDensity": "medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.72,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "cross-pendant-forest",
+      "asset": "assets/images/journey_slideshow/pexels-leonardmandala-15485208.webp",
+      "width": 1920,
+      "height": 1280,
+      "orientation": "landscape",
+      "brightness": "dark",
+      "palette": [
+        "#1A2B1D",
+        "#536B3B",
+        "#C2B79C"
+      ],
+      "subjects": [
+        "cross-pendant",
+        "tree-bark",
+        "forest"
+      ],
+      "subjectPosition": "right",
+      "negativeSpace": [
+        "left",
+        "upper-left"
+      ],
+      "textZones": [
+        "left",
+        "upper-left"
+      ],
+      "contrastTreatment": "light-text-with-soft-dark-scrim",
+      "mood": [
+        "natural",
+        "reflective",
+        "quiet"
+      ],
+      "visualDensity": "medium",
+      "colorTemperature": "warm",
+      "focalPoint": {
+        "x": 0.72,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "minimal-cross-sky",
+      "asset": "assets/images/journey_slideshow/pexels-olivia-3216244-20221486.webp",
+      "width": 1262,
+      "height": 1920,
+      "orientation": "portrait",
+      "brightness": "bright",
+      "palette": [
+        "#E9E9E7",
+        "#BFC1C1",
+        "#777A7B"
+      ],
+      "subjects": [
+        "metal-cross",
+        "open-sky",
+        "minimalism"
+      ],
+      "subjectPosition": "centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right",
+        "lower-left"
+      ],
+      "textZones": [
+        "upper-centre",
+        "lower-centre"
+      ],
+      "contrastTreatment": "dark-text",
+      "mood": [
+        "minimal",
+        "still",
+        "contemplative"
+      ],
+      "visualDensity": "medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "open-bible-monochrome",
+      "asset": "assets/images/journey_slideshow/pexels-orbabz-1963304473-34338550.webp",
+      "width": 1920,
+      "height": 1280,
+      "orientation": "landscape",
+      "brightness": "dark",
+      "palette": [
+        "#171717",
+        "#5B5B58",
+        "#D8D8D4"
+      ],
+      "subjects": [
+        "open-bible",
+        "monochrome",
+        "reading"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-right"
+      ],
+      "contrastTreatment": "light-text",
+      "mood": [
+        "literary",
+        "solemn",
+        "focused"
+      ],
+      "visualDensity": "medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "prayer-silhouette-sunset",
+      "asset": "assets/images/journey_slideshow/pexels-rodolfoclix-1615776.webp",
+      "width": 1280,
+      "height": 1920,
+      "orientation": "portrait",
+      "brightness": "dark",
+      "palette": [
+        "#2A1C23",
+        "#E47A45",
+        "#F8C58B"
+      ],
+      "subjects": [
+        "praying-silhouette",
+        "sunset",
+        "sky"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-centre",
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-centre",
+        "upper-left",
+        "upper-right"
+      ],
+      "contrastTreatment": "light-text",
+      "mood": [
+        "hopeful",
+        "emotional",
+        "quiet"
+      ],
+      "visualDensity": "medium",
+      "colorTemperature": "warm",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "scripture-window-monochrome",
+      "asset": "assets/images/journey_slideshow/pexels-savya-kapudasi-3245617-16583746.webp",
+      "width": 1440,
+      "height": 1920,
+      "orientation": "portrait",
+      "brightness": "dark",
+      "palette": [
+        "#202020",
+        "#777875",
+        "#D8D8D5"
+      ],
+      "subjects": [
+        "window-light",
+        "open-bible",
+        "monochrome"
+      ],
+      "subjectPosition": "right",
+      "negativeSpace": [
+        "left",
+        "upper-left"
+      ],
+      "textZones": [
+        "left",
+        "upper-left"
+      ],
+      "contrastTreatment": "light-text",
+      "mood": [
+        "introspective",
+        "literary",
+        "still"
+      ],
+      "visualDensity": "medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.72,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "prayer-letters-white",
+      "asset": "assets/images/journey_slideshow/pexels-tara-winstead-8383444.webp",
+      "width": 1920,
+      "height": 1280,
+      "orientation": "landscape",
+      "brightness": "bright",
+      "palette": [
+        "#F0EEE8",
+        "#D6D0C4",
+        "#282725"
+      ],
+      "subjects": [
+        "praying-hands",
+        "letter-art",
+        "white-surface"
+      ],
+      "subjectPosition": "right",
+      "negativeSpace": [
+        "left",
+        "upper-left"
+      ],
+      "textZones": [
+        "left",
+        "upper-left"
+      ],
+      "contrastTreatment": "dark-text",
+      "mood": [
+        "graphic",
+        "gentle",
+        "devotional"
+      ],
+      "visualDensity": "medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.72,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "prayer-bible-flatlay",
+      "asset": "assets/images/journey_slideshow/pexels-tara-winstead-8383493.webp",
+      "width": 1920,
+      "height": 1280,
+      "orientation": "landscape",
+      "brightness": "bright",
+      "palette": [
+        "#EEECE5",
+        "#C9C4B7",
+        "#4A463D"
+      ],
+      "subjects": [
+        "open-bible",
+        "coffee",
+        "prayer-letters",
+        "flatlay"
+      ],
+      "subjectPosition": "lower-right",
+      "negativeSpace": [
+        "upper-left",
+        "left"
+      ],
+      "textZones": [
+        "upper-left",
+        "left"
+      ],
+      "contrastTreatment": "dark-text",
+      "mood": [
+        "warm",
+        "domestic",
+        "devotional"
+      ],
+      "visualDensity": "high",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.72,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "bible-reading-monochrome",
+      "asset": "assets/images/journey_slideshow/pexels-tima-miroshnichenko-5206036.webp",
+      "width": 1280,
+      "height": 1920,
+      "orientation": "portrait",
+      "brightness": "bright",
+      "palette": [
+        "#E2E1DD",
+        "#969693",
+        "#252525"
+      ],
+      "subjects": [
+        "hands-holding-bible",
+        "monochrome",
+        "reading"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-centre",
+        "upper-left"
+      ],
+      "textZones": [
+        "upper-centre",
+        "upper-left"
+      ],
+      "contrastTreatment": "dark-text",
+      "mood": [
+        "focused",
+        "literary",
+        "quiet"
+      ],
+      "visualDensity": "medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "crosses-golden-sunset",
+      "asset": "assets/images/journey_slideshow/pexels-vladimirsrajber-18290579.webp",
+      "width": 1920,
+      "height": 1281,
+      "orientation": "landscape",
+      "brightness": "bright",
+      "palette": [
+        "#C77A12",
+        "#F3B91C",
+        "#241B0C"
+      ],
+      "subjects": [
+        "three-crosses",
+        "sunset",
+        "silhouette"
+      ],
+      "subjectPosition": "centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-right"
+      ],
+      "contrastTreatment": "dark-text-with-subtle-shadow",
+      "mood": [
+        "dramatic",
+        "solemn",
+        "hopeful"
+      ],
+      "visualDensity": "medium",
+      "colorTemperature": "warm",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "bible-cross-golden-light",
+      "asset": "assets/images/journey_slideshow/pexels-yfnphilip-8735581.webp",
+      "width": 1920,
+      "height": 1280,
+      "orientation": "landscape",
+      "brightness": "bright",
+      "palette": [
+        "#B7A00C",
+        "#E3D42C",
+        "#352B0A"
+      ],
+      "subjects": [
+        "open-bible",
+        "three-crosses",
+        "golden-background"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right",
+        "upper-centre"
+      ],
+      "textZones": [
+        "upper-centre",
+        "upper-left",
+        "upper-right"
+      ],
+      "contrastTreatment": "dark-text",
+      "mood": [
+        "warm",
+        "symbolic",
+        "hopeful"
+      ],
+      "visualDensity": "medium",
+      "colorTemperature": "warm",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-alin-serban-1867310-32798750",
+      "asset": "assets/images/journey_slideshow/pexels-alin-serban-1867310-32798750.webp",
+      "width": 853,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "dark",
+      "palette": [
+        "#2B2815",
+        "#1B170F",
+        "#3E3B19"
+      ],
+      "subjects": [
+        "person-reading"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-centre"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-centre"
+      ],
+      "contrastTreatment": "light-text-with-soft-dark-scrim",
+      "mood": [
+        "quiet",
+        "reflective",
+        "solitary"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-beyzz-1986751057-34075126",
+      "asset": "assets/images/journey_slideshow/pexels-beyzz-1986751057-34075126.webp",
+      "width": 853,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "dark",
+      "palette": [
+        "#36453B",
+        "#405042",
+        "#283431"
+      ],
+      "subjects": [
+        "forest-lake"
+      ],
+      "subjectPosition": "centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-right"
+      ],
+      "contrastTreatment": "light-text-with-soft-dark-scrim",
+      "mood": [
+        "peaceful",
+        "still",
+        "restorative"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-bohlemedia-12909897",
+      "asset": "assets/images/journey_slideshow/pexels-bohlemedia-12909897.webp",
+      "width": 855,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "mid",
+      "palette": [
+        "#5F6A4C",
+        "#86855E",
+        "#2B2F1A"
+      ],
+      "subjects": [
+        "open-landscape"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-centre"
+      ],
+      "contrastTreatment": "adaptive",
+      "mood": [
+        "hopeful",
+        "expansive",
+        "peaceful"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-damir-30706534",
+      "asset": "assets/images/journey_slideshow/pexels-damir-30706534.webp",
+      "width": 1280,
+      "height": 956,
+      "orientation": "landscape",
+      "brightness": "mid",
+      "palette": [
+        "#B0C7D4",
+        "#231B1F",
+        "#687282"
+      ],
+      "subjects": [
+        "autumn-lake"
+      ],
+      "subjectPosition": "centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-right"
+      ],
+      "contrastTreatment": "adaptive",
+      "mood": [
+        "peaceful",
+        "reflective",
+        "quiet"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-despoinaapostolidou-35479012",
+      "asset": "assets/images/journey_slideshow/pexels-despoinaapostolidou-35479012.webp",
+      "width": 853,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "mid",
+      "palette": [
+        "#707070",
+        "#929292",
+        "#181818"
+      ],
+      "subjects": [
+        "solitary-silhouette"
+      ],
+      "subjectPosition": "centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-centre"
+      ],
+      "contrastTreatment": "adaptive",
+      "mood": [
+        "solitary",
+        "contemplative",
+        "solemn"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-eberhardgross-2088168",
+      "asset": "assets/images/journey_slideshow/pexels-eberhardgross-2088168.webp",
+      "width": 853,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "mid",
+      "palette": [
+        "#2D3A52",
+        "#F3CCB9",
+        "#FEDDCD"
+      ],
+      "subjects": [
+        "mountain-cloudscape"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-centre",
+        "upper-left"
+      ],
+      "contrastTreatment": "adaptive",
+      "mood": [
+        "hopeful",
+        "expansive",
+        "calm"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-emareynares-17943627",
+      "asset": "assets/images/journey_slideshow/pexels-emareynares-17943627.webp",
+      "width": 719,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "mid",
+      "palette": [
+        "#A6A8A5",
+        "#583A2C",
+        "#9EACB3"
+      ],
+      "subjects": [
+        "shoreline-and-sky"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-centre",
+        "upper-left"
+      ],
+      "textZones": [
+        "upper-centre",
+        "upper-left"
+      ],
+      "contrastTreatment": "adaptive",
+      "mood": [
+        "peaceful",
+        "open",
+        "restorative"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-eyyup-erten-1462748243-28792591",
+      "asset": "assets/images/journey_slideshow/pexels-eyyup-erten-1462748243-28792591.webp",
+      "width": 853,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "dark",
+      "palette": [
+        "#65625D",
+        "#020201",
+        "#B49060"
+      ],
+      "subjects": [
+        "sunset-horizon"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-centre"
+      ],
+      "contrastTreatment": "light-text-with-soft-dark-scrim",
+      "mood": [
+        "hopeful",
+        "warm",
+        "cinematic"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "warm",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-friededia-30680953",
+      "asset": "assets/images/journey_slideshow/pexels-friededia-30680953.webp",
+      "width": 1280,
+      "height": 853,
+      "orientation": "landscape",
+      "brightness": "mid",
+      "palette": [
+        "#9E972E",
+        "#DFDCD0",
+        "#706F21"
+      ],
+      "subjects": [
+        "cross-in-green-field"
+      ],
+      "subjectPosition": "centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-right"
+      ],
+      "contrastTreatment": "adaptive",
+      "mood": [
+        "hopeful",
+        "open",
+        "symbolic"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-garrison-gao-56316964-20889043",
+      "asset": "assets/images/journey_slideshow/pexels-garrison-gao-56316964-20889043.webp",
+      "width": 1280,
+      "height": 853,
+      "orientation": "landscape",
+      "brightness": "mid",
+      "palette": [
+        "#F2E8DC",
+        "#020201",
+        "#474F55"
+      ],
+      "subjects": [
+        "cross-and-mountains"
+      ],
+      "subjectPosition": "centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-right"
+      ],
+      "contrastTreatment": "adaptive",
+      "mood": [
+        "solemn",
+        "hopeful",
+        "expansive"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-garrison-gao-56316964-20889048",
+      "asset": "assets/images/journey_slideshow/pexels-garrison-gao-56316964-20889048.webp",
+      "width": 853,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "dark",
+      "palette": [
+        "#020202",
+        "#060504",
+        "#83807C"
+      ],
+      "subjects": [
+        "cross-in-chapel"
+      ],
+      "subjectPosition": "centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-right"
+      ],
+      "contrastTreatment": "light-text-with-soft-dark-scrim",
+      "mood": [
+        "reverent",
+        "quiet",
+        "solemn"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-han-798356342-33761566",
+      "asset": "assets/images/journey_slideshow/pexels-han-798356342-33761566.webp",
+      "width": 854,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "bright",
+      "palette": [
+        "#828D84",
+        "#394C49",
+        "#EBEADB"
+      ],
+      "subjects": [
+        "ocean-waves"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-centre",
+        "upper-left"
+      ],
+      "textZones": [
+        "upper-centre",
+        "upper-left"
+      ],
+      "contrastTreatment": "dark-text-with-subtle-shadow",
+      "mood": [
+        "restorative",
+        "peaceful",
+        "open"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-igorejov-13302238",
+      "asset": "assets/images/journey_slideshow/pexels-igorejov-13302238.webp",
+      "width": 853,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "mid",
+      "palette": [
+        "#161B12",
+        "#7EADCF",
+        "#86B2D4"
+      ],
+      "subjects": [
+        "coastal-town"
+      ],
+      "subjectPosition": "upper-centre",
+      "negativeSpace": [
+        "lower-left",
+        "lower-right"
+      ],
+      "textZones": [
+        "lower-left",
+        "lower-right"
+      ],
+      "contrastTreatment": "adaptive",
+      "mood": [
+        "peaceful",
+        "hopeful",
+        "expansive"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-ilya-batorshin-175967339-12335611",
+      "asset": "assets/images/journey_slideshow/pexels-ilya-batorshin-175967339-12335611.webp",
+      "width": 853,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "bright",
+      "palette": [
+        "#B8AFB2",
+        "#C6BEC3",
+        "#CBC5C9"
+      ],
+      "subjects": [
+        "coastal-horizon"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-centre",
+        "upper-left"
+      ],
+      "textZones": [
+        "upper-centre",
+        "upper-left"
+      ],
+      "contrastTreatment": "dark-text-with-subtle-shadow",
+      "mood": [
+        "quiet",
+        "open",
+        "restorative"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-ilya-batorshin-175967339-12335612",
+      "asset": "assets/images/journey_slideshow/pexels-ilya-batorshin-175967339-12335612.webp",
+      "width": 853,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "bright",
+      "palette": [
+        "#BCB5B9",
+        "#C9C3C7",
+        "#33393B"
+      ],
+      "subjects": [
+        "coastal-horizon"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-centre",
+        "upper-left"
+      ],
+      "textZones": [
+        "upper-centre",
+        "upper-left"
+      ],
+      "contrastTreatment": "dark-text-with-subtle-shadow",
+      "mood": [
+        "quiet",
+        "open",
+        "restorative"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-ilya-batorshin-175967339-12335613",
+      "asset": "assets/images/journey_slideshow/pexels-ilya-batorshin-175967339-12335613.webp",
+      "width": 853,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "mid",
+      "palette": [
+        "#B0A6A9",
+        "#BDB7BB",
+        "#C6BEC3"
+      ],
+      "subjects": [
+        "coastal-horizon"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-centre",
+        "upper-left"
+      ],
+      "textZones": [
+        "upper-centre",
+        "upper-left"
+      ],
+      "contrastTreatment": "adaptive",
+      "mood": [
+        "quiet",
+        "open",
+        "restorative"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-ilya-batorshin-175967339-12335616",
+      "asset": "assets/images/journey_slideshow/pexels-ilya-batorshin-175967339-12335616.webp",
+      "width": 853,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "bright",
+      "palette": [
+        "#D0C9CD",
+        "#D9D2D6",
+        "#5F5C5A"
+      ],
+      "subjects": [
+        "coastal-horizon"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-centre",
+        "upper-left"
+      ],
+      "textZones": [
+        "upper-centre",
+        "upper-left"
+      ],
+      "contrastTreatment": "dark-text-with-subtle-shadow",
+      "mood": [
+        "quiet",
+        "open",
+        "restorative"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-javierbalseiro-20556020",
+      "asset": "assets/images/journey_slideshow/pexels-javierbalseiro-20556020.webp",
+      "width": 853,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "mid",
+      "palette": [
+        "#9A9289",
+        "#A2BFD7",
+        "#565554"
+      ],
+      "subjects": [
+        "ocean-and-shore"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-centre"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-centre"
+      ],
+      "contrastTreatment": "adaptive",
+      "mood": [
+        "peaceful",
+        "restorative",
+        "open"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-jess-vide-4609709",
+      "asset": "assets/images/journey_slideshow/pexels-jess-vide-4609709.webp",
+      "width": 853,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "mid",
+      "palette": [
+        "#95B9BE",
+        "#554428",
+        "#829178"
+      ],
+      "subjects": [
+        "coastal-cliffs"
+      ],
+      "subjectPosition": "centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-right"
+      ],
+      "contrastTreatment": "adaptive",
+      "mood": [
+        "adventurous",
+        "expansive",
+        "peaceful"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-jplenio-20287033",
+      "asset": "assets/images/journey_slideshow/pexels-jplenio-20287033.webp",
+      "width": 1280,
+      "height": 720,
+      "orientation": "landscape",
+      "brightness": "mid",
+      "palette": [
+        "#1E1210",
+        "#472D24",
+        "#C97084"
+      ],
+      "subjects": [
+        "mountain-sunset"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-centre"
+      ],
+      "contrastTreatment": "adaptive",
+      "mood": [
+        "hopeful",
+        "cinematic",
+        "quiet"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "warm",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-lancehe-19853839",
+      "asset": "assets/images/journey_slideshow/pexels-lancehe-19853839.webp",
+      "width": 1280,
+      "height": 853,
+      "orientation": "landscape",
+      "brightness": "bright",
+      "palette": [
+        "#597D96",
+        "#A6A8A3",
+        "#7A929B"
+      ],
+      "subjects": [
+        "seaside-people"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-centre"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-centre"
+      ],
+      "contrastTreatment": "dark-text-with-subtle-shadow",
+      "mood": [
+        "peaceful",
+        "human",
+        "open"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-larem-37030421",
+      "asset": "assets/images/journey_slideshow/pexels-larem-37030421.webp",
+      "width": 1280,
+      "height": 954,
+      "orientation": "landscape",
+      "brightness": "dark",
+      "palette": [
+        "#262711",
+        "#101106",
+        "#414021"
+      ],
+      "subjects": [
+        "tree-lined-path"
+      ],
+      "subjectPosition": "centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-centre",
+        "upper-left"
+      ],
+      "contrastTreatment": "light-text-with-soft-dark-scrim",
+      "mood": [
+        "journey",
+        "peaceful",
+        "reflective"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-leventsimsek-8383263",
+      "asset": "assets/images/journey_slideshow/pexels-leventsimsek-8383263.webp",
+      "width": 853,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "dark",
+      "palette": [
+        "#192815",
+        "#0D160E",
+        "#2B3C1E"
+      ],
+      "subjects": [
+        "forest-lake"
+      ],
+      "subjectPosition": "centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-right"
+      ],
+      "contrastTreatment": "light-text-with-soft-dark-scrim",
+      "mood": [
+        "peaceful",
+        "still",
+        "restorative"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-lss-rck-349383118-14740686",
+      "asset": "assets/images/journey_slideshow/pexels-lss-rck-349383118-14740686.webp",
+      "width": 719,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "bright",
+      "palette": [
+        "#B8C2C8",
+        "#B0B8BF",
+        "#4B5250"
+      ],
+      "subjects": [
+        "distant-crosses-and-sky"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-centre"
+      ],
+      "contrastTreatment": "dark-text-with-subtle-shadow",
+      "mood": [
+        "solemn",
+        "hopeful",
+        "expansive"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-matt-barnard-21952098-10531156",
+      "asset": "assets/images/journey_slideshow/pexels-matt-barnard-21952098-10531156.webp",
+      "width": 853,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "mid",
+      "palette": [
+        "#101418",
+        "#99A6A2",
+        "#C2CDC9"
+      ],
+      "subjects": [
+        "woodland-water"
+      ],
+      "subjectPosition": "centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-right"
+      ],
+      "contrastTreatment": "adaptive",
+      "mood": [
+        "peaceful",
+        "reflective",
+        "quiet"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-matthew-montrone-230847-1179237",
+      "asset": "assets/images/journey_slideshow/pexels-matthew-montrone-230847-1179237.webp",
+      "width": 1280,
+      "height": 887,
+      "orientation": "landscape",
+      "brightness": "dark",
+      "palette": [
+        "#161C10",
+        "#576265",
+        "#2D3927"
+      ],
+      "subjects": [
+        "mountain-forest-sky"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-centre"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-centre"
+      ],
+      "contrastTreatment": "light-text-with-soft-dark-scrim",
+      "mood": [
+        "hopeful",
+        "expansive",
+        "restorative"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-mohamed-hamdi-510308652-30698853",
+      "asset": "assets/images/journey_slideshow/pexels-mohamed-hamdi-510308652-30698853.webp",
+      "width": 853,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "mid",
+      "palette": [
+        "#D1D0C4",
+        "#0F0F0E",
+        "#8A6D5B"
+      ],
+      "subjects": [
+        "person-holding-cup"
+      ],
+      "subjectPosition": "right",
+      "negativeSpace": [
+        "left",
+        "upper-left"
+      ],
+      "textZones": [
+        "left",
+        "upper-left"
+      ],
+      "contrastTreatment": "adaptive",
+      "mood": [
+        "gentle",
+        "personal",
+        "quiet"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.72,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-nikola-tomasic-58494762-33768586",
+      "asset": "assets/images/journey_slideshow/pexels-nikola-tomasic-58494762-33768586.webp",
+      "width": 1280,
+      "height": 853,
+      "orientation": "landscape",
+      "brightness": "mid",
+      "palette": [
+        "#303428",
+        "#B69B63",
+        "#5E5B44"
+      ],
+      "subjects": [
+        "golden-hillside"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-centre"
+      ],
+      "contrastTreatment": "adaptive",
+      "mood": [
+        "hopeful",
+        "warm",
+        "expansive"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "warm",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-omar-ramadan-1739260-17474862",
+      "asset": "assets/images/journey_slideshow/pexels-omar-ramadan-1739260-17474862.webp",
+      "width": 853,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "dark",
+      "palette": [
+        "#1F2216",
+        "#2E311D",
+        "#0F150A"
+      ],
+      "subjects": [
+        "person-in-woodland"
+      ],
+      "subjectPosition": "left",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-right"
+      ],
+      "contrastTreatment": "light-text-with-soft-dark-scrim",
+      "mood": [
+        "reflective",
+        "solitary",
+        "natural"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.28,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-rachel-claire-4819344",
+      "asset": "assets/images/journey_slideshow/pexels-rachel-claire-4819344.webp",
+      "width": 853,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "dark",
+      "palette": [
+        "#0B100A",
+        "#030503",
+        "#171E13"
+      ],
+      "subjects": [
+        "woodland-waterfall"
+      ],
+      "subjectPosition": "centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-right"
+      ],
+      "contrastTreatment": "light-text-with-soft-dark-scrim",
+      "mood": [
+        "restorative",
+        "peaceful",
+        "natural"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-rachel-claire-4857690",
+      "asset": "assets/images/journey_slideshow/pexels-rachel-claire-4857690.webp",
+      "width": 853,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "dark",
+      "palette": [
+        "#162B1B",
+        "#1E3823",
+        "#0D1A0F"
+      ],
+      "subjects": [
+        "forest-stream"
+      ],
+      "subjectPosition": "centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-right"
+      ],
+      "contrastTreatment": "light-text-with-soft-dark-scrim",
+      "mood": [
+        "peaceful",
+        "restorative",
+        "quiet"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-raulling-28518775",
+      "asset": "assets/images/journey_slideshow/pexels-raulling-28518775.webp",
+      "width": 853,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "mid",
+      "palette": [
+        "#261F1B",
+        "#8E6C5A",
+        "#5D483C"
+      ],
+      "subjects": [
+        "sunset-reflection-lake"
+      ],
+      "subjectPosition": "centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-centre"
+      ],
+      "contrastTreatment": "adaptive",
+      "mood": [
+        "warm",
+        "peaceful",
+        "hopeful"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "warm",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-raulling-28518780",
+      "asset": "assets/images/journey_slideshow/pexels-raulling-28518780.webp",
+      "width": 853,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "mid",
+      "palette": [
+        "#8E7565",
+        "#2A211C",
+        "#604D42"
+      ],
+      "subjects": [
+        "sunset-reflection-lake"
+      ],
+      "subjectPosition": "centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-centre"
+      ],
+      "contrastTreatment": "adaptive",
+      "mood": [
+        "warm",
+        "peaceful",
+        "hopeful"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "warm",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-raulling-30521569",
+      "asset": "assets/images/journey_slideshow/pexels-raulling-30521569.webp",
+      "width": 1280,
+      "height": 853,
+      "orientation": "landscape",
+      "brightness": "mid",
+      "palette": [
+        "#211F16",
+        "#9D735C",
+        "#CC8966"
+      ],
+      "subjects": [
+        "sunset-water-horizon"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-centre"
+      ],
+      "contrastTreatment": "adaptive",
+      "mood": [
+        "hopeful",
+        "quiet",
+        "warm"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "warm",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-raybilcliff-5138924",
+      "asset": "assets/images/journey_slideshow/pexels-raybilcliff-5138924.webp",
+      "width": 1280,
+      "height": 786,
+      "orientation": "landscape",
+      "brightness": "mid",
+      "palette": [
+        "#867563",
+        "#211C17",
+        "#BFB9AD"
+      ],
+      "subjects": [
+        "stormy-ocean-coast"
+      ],
+      "subjectPosition": "right",
+      "negativeSpace": [
+        "upper-left",
+        "upper-centre"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-centre"
+      ],
+      "contrastTreatment": "adaptive",
+      "mood": [
+        "dramatic",
+        "reflective",
+        "solemn"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.72,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-samy-861454-1766646",
+      "asset": "assets/images/journey_slideshow/pexels-samy-861454-1766646.webp",
+      "width": 1280,
+      "height": 960,
+      "orientation": "landscape",
+      "brightness": "mid",
+      "palette": [
+        "#372F2D",
+        "#5D4537",
+        "#8E6B51"
+      ],
+      "subjects": [
+        "person-at-sunset-beach"
+      ],
+      "subjectPosition": "centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-right"
+      ],
+      "contrastTreatment": "adaptive",
+      "mood": [
+        "hopeful",
+        "human",
+        "cinematic"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "warm",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-sayj-18838440",
+      "asset": "assets/images/journey_slideshow/pexels-sayj-18838440.webp",
+      "width": 960,
+      "height": 1280,
+      "orientation": "portrait",
+      "brightness": "bright",
+      "palette": [
+        "#A5A8A1",
+        "#C1C3BE",
+        "#8E826E"
+      ],
+      "subjects": [
+        "open-beach-and-sky"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-centre",
+        "upper-left"
+      ],
+      "textZones": [
+        "upper-centre",
+        "upper-left"
+      ],
+      "contrastTreatment": "dark-text-with-subtle-shadow",
+      "mood": [
+        "peaceful",
+        "open",
+        "restorative"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "cool-neutral",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-surdu-horia-743788511-29523898",
+      "asset": "assets/images/journey_slideshow/pexels-surdu-horia-743788511-29523898.webp",
+      "width": 1280,
+      "height": 853,
+      "orientation": "landscape",
+      "brightness": "dark",
+      "palette": [
+        "#181106",
+        "#3B2D1A",
+        "#5F4F3C"
+      ],
+      "subjects": [
+        "golden-sunset-over-water"
+      ],
+      "subjectPosition": "centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-centre"
+      ],
+      "contrastTreatment": "light-text-with-soft-dark-scrim",
+      "mood": [
+        "warm",
+        "hopeful",
+        "restorative"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "warm",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "metadataConfidence": "editorial-review"
+    },
+    {
+      "id": "pexels-wardmediauk-3013820",
+      "asset": "assets/images/journey_slideshow/pexels-wardmediauk-3013820.webp",
+      "width": 1280,
+      "height": 1024,
+      "orientation": "landscape",
+      "brightness": "dark",
+      "palette": [
+        "#1C1113",
+        "#3C2424",
+        "#67433E"
+      ],
+      "subjects": [
+        "golden-hills-and-sunlight"
+      ],
+      "subjectPosition": "lower-centre",
+      "negativeSpace": [
+        "upper-left",
+        "upper-right"
+      ],
+      "textZones": [
+        "upper-left",
+        "upper-centre"
+      ],
+      "contrastTreatment": "light-text-with-soft-dark-scrim",
+      "mood": [
+        "warm",
+        "hopeful",
+        "expansive"
+      ],
+      "visualDensity": "low-to-medium",
+      "colorTemperature": "warm",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "metadataConfidence": "editorial-review"
+    }
+  ]
+}

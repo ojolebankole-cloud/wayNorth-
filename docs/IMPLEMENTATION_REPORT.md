@@ -49,3 +49,21 @@ The reference photograph is low-resolution and perspective-distorted. Exact font
 
 ## Earth Globe & Typography Update
 See `EARTH_GLOBE_AND_TYPOGRAPHY_UPDATE.md` for the exact image provenance, typography assignments, and verification boundaries.
+
+## Milestone 16 — Desktop Motion Foundation & Living Interface
+
+Milestone 16 adds a shared, reduced-motion-aware motion system for the Windows and desktop-web experience. New central motion tokens and reusable reveal, hover, pointer-press, and ambient-atmosphere primitives are integrated into the desktop dashboard entrance sequence and key study/supporting surfaces. The desktop's existing visual composition and the mobile dashboard source branch are preserved. See `docs/MILESTONE_16_IMPLEMENTATION.md` for the detailed change inventory and verification boundary. Flutter/Dart runtime validation remains pending because the SDK is not available in the implementation environment.
+
+## Cinematic welcome surface — 28 December 2026
+
+- Added a dedicated first-run welcome surface before the existing `WayNorthHome` dashboard. Skip and the circular continue control transition into the existing dashboard; the existing dashboard implementation was not replaced.
+- Added the supplied 7.625-second, 960×540 H.264 church-on-the-hill video as a muted, continuously looping background asset, with a poster frame used while the player initializes or when a platform video backend is unavailable.
+- Recreated the supplied desktop composition with a centred 1230×720 maximum canvas, a full-width header, a 21% translucent blurred left rail, a cinematic main stage, and a curved lower glass/dome treatment with radial ticks and circular controls.
+- Added a full-height mobile composition using the same video, warm colour treatment, header, centred progress/heading, and curved lower gauge; desktop navigation items are hidden on narrow screens.
+- Added `video_player` and `video_player_win` dependencies for supported mobile/web playback and Windows desktop playback.
+- Verification limitation: this environment does not contain the Flutter or Dart SDK, so `flutter pub get`, `dart format`, `flutter analyze`, widget tests, and native/web builds could not be executed here. The YAML was parsed successfully and the packaged assets were checked. A real-device and desktop visual pass is still required before release sign-off.
+
+
+## Milestone 22 — Champagne Rose Gold colour-system completion (2026-12-28)
+
+Applied the approved Champagne Rose Gold palette across shared app accents, theme seed colour, interactive states, charts, progress indicators, feature-card gradients, and welcome-screen typography. The primary ink token now uses Deep Taupe rather than near-black. See `docs/MILESTONE_22_CHAMPAGNE_ROSE_GOLD_UPDATE.md` for the palette and scope.

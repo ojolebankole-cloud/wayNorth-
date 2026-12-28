@@ -1,0 +1,83 @@
+material_icon_identifier,occurrences,source_locations
+ac_unit_rounded,1,lib/main.dart:663
+account_circle_rounded,1,lib/main.dart:2150
+animation_rounded,1,lib/main.dart:3899
+arrow_back_rounded,1,lib/main.dart:3005
+arrow_forward_ios_rounded,2,lib/daily_scripture/daily_scripture_status_screen.dart:244; lib/daily_scripture/daily_scripture_status_screen.dart:278
+arrow_forward_rounded,3,lib/main.dart:2508; lib/main.dart:3009; lib/main.dart:3304
+arrow_outward_rounded,4,lib/daily_scripture/daily_scripture_hero.dart:208; lib/main.dart:2310; lib/main.dart:3888; lib/main.dart:3905
+auto_awesome,1,lib/main.dart:1911
+auto_awesome_rounded,4,lib/main.dart:955; lib/main.dart:1494; lib/main.dart:2244; lib/main.dart:2350
+auto_stories,1,lib/main.dart:3901
+auto_stories_outlined,1,lib/main.dart:2597
+auto_stories_rounded,9,lib/daily_scripture/daily_scripture_hero.dart:202; lib/daily_scripture/daily_scripture_status_screen.dart:241; lib/daily_scripture/daily_scripture_status_screen.dart:275; lib/main.dart:577; lib/main.dart:1385; lib/main.dart:1875; lib/main.dart:2342; lib/main.dart:3051; lib/main.dart:3894
+bolt_rounded,1,lib/main.dart:2351
+bookmark_add_outlined,2,lib/main.dart:1169; lib/main.dart:3900
+bookmark_outline,1,lib/main.dart:3890
+bookmark_outline_rounded,1,lib/main.dart:2248
+bookmark_remove_outlined,1,lib/main.dart:3891
+bookmark_rounded,1,lib/main.dart:3891
+bookmarks_rounded,1,lib/main.dart:2343
+calendar_month_outlined,1,lib/main.dart:3358
+calendar_month_rounded,1,lib/main.dart:3355
+check_circle,2,lib/main.dart:330; lib/main.dart:1381
+chevron_left_rounded,1,lib/daily_scripture/daily_scripture_status_screen.dart:465
+chevron_right,1,lib/main.dart:3859
+chevron_right_rounded,2,lib/daily_scripture/daily_scripture_status_screen.dart:466; lib/main.dart:2376
+circle,3,lib/main.dart:1291; lib/main.dart:2445; lib/main.dart:2702
+close_rounded,7,lib/daily_scripture/daily_scripture_status_screen.dart:258; lib/daily_scripture/daily_scripture_status_screen.dart:317; lib/main.dart:295; lib/main.dart:2225; lib/main.dart:2236; lib/main.dart:2340; lib/main.dart:3814
+cloud_rounded,1,lib/main.dart:663
+explore_outlined,1,lib/main.dart:2849
+explore_rounded,2,lib/main.dart:2336; lib/main.dart:3812
+face_retouching_natural_rounded,1,lib/main.dart:1932
+favorite_border,1,lib/main.dart:2557
+favorite_border_rounded,1,lib/main.dart:1827
+favorite_outline_rounded,1,lib/main.dart:2243
+favorite_rounded,3,lib/main.dart:950; lib/main.dart:1826; lib/main.dart:2344
+flag_outlined,1,lib/main.dart:3888
+grain_rounded,1,lib/main.dart:663
+graphic_eq_rounded,1,lib/main.dart:1678
+history,1,lib/main.dart:3890
+history_rounded,4,lib/daily_scripture/daily_scripture_status_screen.dart:326; lib/main.dart:1799; lib/main.dart:2254; lib/main.dart:3888
+home_rounded,2,lib/main.dart:3356; lib/main.dart:3359
+hourglass_top_rounded,1,lib/main.dart:814
+info_outline_rounded,1,lib/main.dart:2275
+insights_rounded,1,lib/main.dart:2349
+lightbulb_outline_rounded,2,lib/main.dart:2247; lib/main.dart:2354
+local_fire_department_rounded,1,lib/main.dart:3888
+location_on_outlined,2,lib/main.dart:716; test/widget_test.dart:151
+lock_clock_rounded,1,lib/daily_scripture/daily_scripture_hero.dart:148
+manage_search_rounded,1,lib/main.dart:2268
+menu_book,1,lib/main.dart:3901
+menu_book_outlined,3,lib/main.dart:1801; lib/main.dart:2600; lib/main.dart:3888
+menu_book_rounded,6,lib/main.dart:574; lib/main.dart:1375; lib/main.dart:1960; lib/main.dart:2221; lib/main.dart:2306; lib/main.dart:3356
+more_horiz,1,lib/main.dart:2688
+more_horiz_rounded,2,lib/main.dart:1836; lib/main.dart:2143
+north_east_rounded,1,lib/main.dart:1521
+notifications_active_rounded,1,lib/main.dart:2140
+open_in_full_rounded,1,lib/main.dart:3898
+palette_outlined,1,lib/main.dart:3899
+palette_rounded,1,lib/main.dart:2345
+people,1,lib/main.dart:3901
+people_alt_outlined,1,lib/main.dart:3890
+people_alt_rounded,1,lib/main.dart:3357
+person,4,lib/main.dart:324; lib/main.dart:2485; lib/main.dart:2580; lib/main.dart:3889
+person_outline_rounded,1,lib/main.dart:3359
+person_rounded,1,lib/main.dart:3357
+play_arrow_rounded,2,lib/main.dart:1324; lib/main.dart:3888
+public_rounded,2,lib/main.dart:2348; lib/main.dart:2831
+refresh_rounded,1,lib/main.dart:814
+search,2,lib/main.dart:3900; lib/main.dart:3901
+search_rounded,6,lib/main.dart:1175; lib/main.dart:2131; lib/main.dart:2231; lib/main.dart:2346; lib/main.dart:3814; lib/main.dart:3851
+shield_outlined,1,lib/main.dart:2245
+show_chart_rounded,1,lib/main.dart:943
+shuffle_rounded,1,lib/main.dart:3001
+spa_outlined,1,lib/main.dart:2246
+swap_horiz,1,lib/main.dart:2606
+thunderstorm_rounded,1,lib/main.dart:663
+timeline_rounded,1,lib/main.dart:2347
+timer_outlined,1,lib/main.dart:3888
+tips_and_updates_outlined,1,lib/main.dart:2260
+today_rounded,1,lib/daily_scripture/daily_scripture_status_screen.dart:324
+tune_rounded,1,lib/main.dart:3890
+wb_sunny_rounded,2,lib/main.dart:663; lib/main.dart:680

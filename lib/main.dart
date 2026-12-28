@@ -3,19 +3,30 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'core/waynorth_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:lottie/lottie.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
+import 'daily_scripture/daily_scripture_status_screen.dart';
+import 'daily_scripture/daily_scripture_hero.dart';
+import 'core/motion/waynorth_motion.dart';
+import 'core/motion/waynorth_desktop_transitions.dart';
+import 'widgets/waynorth_desktop_motion.dart';
+import 'welcome/waynorth_welcome_screen.dart';
 
 void main() => runApp(const WayNorthApp());
 
-const Color ink = Color(0xFF151515);
+const Color ink = Color(0xFF795D50); // Deep Taupe — replaces near-black UI ink
 const Color grey = Color(0xFF858585);
 const Color pale = Color(0xFFF4F4F3);
-const Color coral = Color(0xFFF07865);
-const Color coralSoft = Color(0xFFFFE8E2);
+const Color champagneRoseGold = Color(0xFFC6A490);
+const Color softMetallicGold = Color(0xFFD8B394);
+const Color lightChampagne = Color(0xFFE8C8B2);
+const Color warmBronze = Color(0xFFA9826E);
+const Color deepTaupe = Color(0xFF795D50);
+const Color champagneRoseGoldTint = Color(0xFFF3E8E1);
 const Color green = Color(0xFF69C879);
 const Color white = Colors.white;
 const String avatarRoot = 'assets/images/WAYNORTH_Bible_Avatar_Library/';
@@ -29,10 +40,10 @@ class WayNorthApp extends StatelessWidget {
     theme: ThemeData(
       useMaterial3: true,
       scaffoldBackgroundColor: pale,
-      colorScheme: ColorScheme.fromSeed(seedColor: coral, surface: pale),
+      colorScheme: ColorScheme.fromSeed(seedColor: champagneRoseGold, surface: pale),
       fontFamily: 'Manrope',
     ),
-    home: const WayNorthHome(),
+    home: WayNorthWelcomeScreen(dashboardBuilder: (_) => const WayNorthHome()),
   );
 }
 
@@ -131,30 +142,76 @@ class _WayNorthHomeState extends State<WayNorthHome> with TickerProviderStateMix
     _lovePaint.forward(from: 0);
   }
 
-  void _openScriptureSearch() => showGeneralDialog(
-    context: context, barrierDismissible: true, barrierLabel: 'Close scripture search',
-    barrierColor: ink.withOpacity(.38), transitionDuration: const Duration(milliseconds: 260),
-    pageBuilder: (context, animation, secondary) => _ScriptureSearchLayer(onOpenPassage: _openPassage),
-    transitionBuilder: (context, animation, secondary, child) => FadeTransition(
-      opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 13 * animation.value, sigmaY: 13 * animation.value),
-        child: ScaleTransition(scale: Tween(begin: .96, end: 1.0).animate(
-          CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)), child: child),
-      ),
-    ),
-  );
+  void _openScriptureSearch() {
+    final desktop = MediaQuery.sizeOf(context).width >= 850;
+    final reduced = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    showGeneralDialog(
+      context: context, barrierDismissible: true, barrierLabel: 'Close scripture search',
+      barrierColor: ink.withOpacity(.38),
+      transitionDuration: !desktop
+          ? const Duration(milliseconds: 260)
+          : (reduced ? const Duration(milliseconds: 1) : const Duration(milliseconds: 300)),
+      pageBuilder: (context, animation, secondary) => _ScriptureSearchLayer(onOpenPassage: _openPassage),
+      transitionBuilder: (context, animation, secondary, child) {
+        final reducedHere = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+        final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+        if (!desktop) {
+          return FadeTransition(
+            opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(sigmaX: 13 * animation.value, sigmaY: 13 * animation.value),
+              child: ScaleTransition(
+                scale: Tween(begin: .96, end: 1.0).animate(curved),
+                child: child,
+              ),
+            ),
+          );
+        }
+        if (reducedHere) return FadeTransition(opacity: curved, child: child);
+        return FadeTransition(
+          opacity: curved,
+          child: BackdropFilter(
+            filter: ui.ImageFilter.blur(sigmaX: 13 * animation.value, sigmaY: 13 * animation.value),
+            child: SlideTransition(
+              position: Tween<Offset>(begin: const Offset(0, .012), end: Offset.zero).animate(curved),
+              child: ScaleTransition(scale: Tween(begin: .965, end: 1.0).animate(curved), child: child),
+            ),
+          ),
+        );
+      },
+    );
+  }
 
-  void _openHomeMenu() => showDialog(context: context, builder: (dialogContext) =>
-    _WayNorthCommandMenu(onSelect: (label) {
+  void _openDailyScriptureStatus() {
+    final desktop = MediaQuery.sizeOf(context).width >= 850;
+    Navigator.of(context).push<void>(desktop
+        ? WayNorthDesktopTransitions.page<void>(
+            (_) => const DailyScriptureStatusScreen(),
+            settingsName: '/daily-scripture',
+            reducedMotion: MediaQuery.maybeOf(context)?.disableAnimations ?? false,
+          )
+        : MaterialPageRoute<void>(builder: (_) => const DailyScriptureStatusScreen()));
+  }
+
+  void _openHomeMenu() => WayNorthDesktopTransitions.showExperienceDialog<void>(
+    context: context,
+    barrierLabel: 'Close WAY/NORTH menu',
+    barrierColor: ink.withOpacity(.30),
+    builder: (dialogContext) => _WayNorthCommandMenu(onSelect: (label) {
       Navigator.pop(dialogContext);
       if (label == 'Choose your companion') _openCharacterPicker();
       else if (label == 'Search Scripture') _openScriptureSearch();
-      else _openWorkspace(label);
-    }));
+      else if (label == 'Daily Scripture') {
+        _openDailyScriptureStatus();
+      } else _openWorkspace(label);
+    }),
+  );
 
-  void _openWorkspace(String destination) => showDialog(
+  void _openWorkspace(String destination) =>
+      WayNorthDesktopTransitions.showExperienceDialog<void>(
     context: context,
+    barrierLabel: 'Close $destination workspace',
+    barrierColor: ink.withOpacity(.34),
     builder: (_) => _WayNorthWorkspacePage(
       title: destination,
       characters: _characters,
@@ -196,13 +253,16 @@ class _WayNorthHomeState extends State<WayNorthHome> with TickerProviderStateMix
   }
 
 
-  void _showHomeNotice(String title) => showDialog(context: context, builder: (ctx) =>
-    AlertDialog(
+  void _showHomeNotice(String title) =>
+      WayNorthDesktopTransitions.showExperienceDialog<void>(
+    context: context,
+    barrierLabel: 'Close notification',
+    builder: (ctx) => AlertDialog(
       backgroundColor: const Color(0xFFFAFAF8),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, color: ink)),
       content: Text(_menuDescription(title), style: const TextStyle(color: grey, height: 1.5)),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Got it', style: TextStyle(color: coral)))],
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Got it', style: TextStyle(color: champagneRoseGold)))],
     ));
 
   String _menuDescription(String title) => switch (title) {
@@ -216,8 +276,9 @@ class _WayNorthHomeState extends State<WayNorthHome> with TickerProviderStateMix
 
   void _openCharacterPicker() {
     if (_characters.isEmpty) return;
-    showDialog(
+    WayNorthDesktopTransitions.showExperienceDialog<void>(
       context: context,
+      barrierLabel: 'Close companion picker',
       builder: (dialogContext) => Dialog(
         backgroundColor: const Color(0xFFF8F8F6),
         insetPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 26),
@@ -237,7 +298,7 @@ class _WayNorthHomeState extends State<WayNorthHome> with TickerProviderStateMix
                       fontWeight:FontWeight.w700, color:ink)),
                   ])),
                 IconButton(onPressed: () => Navigator.pop(dialogContext),
-                  icon: const Icon(Icons.close_rounded)),
+                  icon: const Icon(WayNorthIcons.x)),
               ]),
             ),
             Expanded(child: GridView.builder(
@@ -260,19 +321,19 @@ class _WayNorthHomeState extends State<WayNorthHome> with TickerProviderStateMix
                   child: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: active ? coralSoft : white,
+                      color: active ? champagneRoseGoldTint : white,
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: active ? coral : const Color(0xFFECECEA))),
+                      border: Border.all(color: active ? champagneRoseGold : const Color(0xFFECECEA))),
                     child: Column(children: [
                       Expanded(child: Image.asset('$avatarRoot${c.path}',
                         fit: BoxFit.contain, errorBuilder: (_,__,___) =>
-                          const Icon(Icons.person, size:54, color:grey))),
+                          const Icon(WayNorthIcons.user, size:54, color:grey))),
                       const SizedBox(height:5),
                       Text(c.name, maxLines:1, overflow:TextOverflow.ellipsis,
                         style: const TextStyle(fontSize:13, fontWeight:FontWeight.w700,color:ink)),
                       Text(c.role, maxLines:1, overflow:TextOverflow.ellipsis,
                         style: const TextStyle(fontSize:9,color:grey)),
-                      if (active) const Icon(Icons.check_circle, color:coral,size:16),
+                      if (active) const Icon(WayNorthIcons.checkCircle, color:champagneRoseGold,size:16),
                     ]),
                   ),
                 );
@@ -326,47 +387,173 @@ class _WayNorthHomeState extends State<WayNorthHome> with TickerProviderStateMix
     );
   });
 
-  Widget _desktopDashboard() => Padding(
-    padding: const EdgeInsets.fromLTRB(30,18,30,12),
-    child: Column(children:[
-      _TopBar(desktop:true, onProfile:_openCharacterPicker, onSearch:_openScriptureSearch, onMenu:_openHomeMenu, onNotifications:() => _showHomeNotice('Your notifications')),
-      const SizedBox(height:10),
-      const _DesktopWelcomeBar(),
-      const SizedBox(height:12),
-      Expanded(child: SingleChildScrollView(physics:const BouncingScrollPhysics(),child:Column(children:[
-      SizedBox(height:610,child:LayoutBuilder(builder:(context, box) {
-        final gap = 18.0;
-        return Row(crossAxisAlignment:CrossAxisAlignment.stretch, children:[
-          Expanded(flex:56, child:Column(crossAxisAlignment:CrossAxisAlignment.start, children:[
-            const Text('YOUR BIBLE JOURNEY', style:TextStyle(fontFamily:'Oswald',fontSize:10,
-              letterSpacing:2.1,fontWeight:FontWeight.w800,color:grey)),
-            const SizedBox(height:5),
-            const Text('Stay close to the Word.', style:TextStyle(fontFamily:'SpaceGrotesk',fontSize:30,
-              height:1.03,fontWeight:FontWeight.w700,color:ink,letterSpacing:-.8)),
-            const SizedBox(height:15),
-            Expanded(flex:54, child:_NorthStudySurface(animation:_ambient, progress:_readingProgress, seconds:_readingSeconds, currentPassage:_currentPassage, onContinue:()=>_openPassage(_currentPassage), onBookmark:()=>setState(()=>_savedPassages.add(_currentPassage)), onExplore:_openScriptureSearch)),
-            const SizedBox(height:12),
-            Expanded(flex:46, child:Row(crossAxisAlignment:CrossAxisAlignment.stretch, children:[
-              Expanded(flex:25, child:_NorthDeviceSurface(onTap:_openBibleLibrary)),
-              const SizedBox(width:10),
-              Expanded(flex:29, child:_NorthDarkSurface(animation:_ambient, passage:_currentPassage, progress:_readingProgress, onTap:()=>_openPassage(_currentPassage))),
-              const SizedBox(width:10),
-              Expanded(flex:46, child:_LibraryCard(animation:_ambient, interaction:_earthInteraction, onExplore:()=>_openWorkspace('Scripture Explorer'))),
-            ])),
-          ])),
-          SizedBox(width:gap),
-          Expanded(flex:44, child:_NorthCompanionComposition(
-            character:character, portrait:_portrait, interaction:_portraitInteraction,
-            onChoose:_openCharacterPicker, onExplore:()=>_openWorkspace('Character Connections'), characterCount:_characters.length,
-            onLove:_paintLove, isLoved:_isLoved, loveAnimation:_lovePaint)),
-        ]);
-      })),
-      const SizedBox(height:14),
-      _LivingInsightsStrip(readingSeconds:_readingSeconds),
-      const SizedBox(height:18),
-      ]))),
-    ]),
-  );
+  Widget _desktopDashboard() => LayoutBuilder(builder: (context, viewport) {
+    final narrowDesktop = viewport.maxWidth < 1120;
+    final horizontalInset = viewport.maxWidth < 1180 ? 22.0 : 30.0;
+    Widget leftWorkspace() => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('YOUR BIBLE JOURNEY', style: TextStyle(
+          fontFamily: 'Oswald', fontSize: 10, letterSpacing: 2.1,
+          fontWeight: FontWeight.w800, color: grey)),
+        const SizedBox(height: 5),
+        const Text('Stay close to the Word.', style: TextStyle(
+          fontFamily: 'SpaceGrotesk', fontSize: 30, height: 1.03,
+          fontWeight: FontWeight.w700, color: ink, letterSpacing: -.8)),
+        const SizedBox(height: 13),
+        Expanded(flex: 62, child: WayNorthDesktopReveal(
+          delay: const Duration(milliseconds: 210),
+          duration: WayNorthMotion.surface,
+          child: WayNorthDesktopHover(
+            child: WayNorthDesktopPressFeedback(
+              child: _NorthStudySurface(
+              animation: _ambient, progress: _readingProgress,
+              seconds: _readingSeconds, currentPassage: _currentPassage,
+              onContinue: () => _openPassage(_currentPassage),
+              onBookmark: () => setState(() => _savedPassages.add(_currentPassage)),
+              onExplore: _openScriptureSearch))))),
+        const SizedBox(height: 11),
+        Expanded(flex: 38, child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              flex: 25,
+              child: WayNorthDesktopReveal(
+                delay: const Duration(milliseconds: 285),
+                child: WayNorthDesktopHover(
+                  child: WayNorthDesktopPressFeedback(
+                    child: _NorthDeviceSurface(onTap: _openBibleLibrary),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 29,
+              child: WayNorthDesktopReveal(
+                delay: const Duration(milliseconds: 335),
+                child: WayNorthDesktopHover(
+                  child: WayNorthDesktopPressFeedback(
+                    child: _NorthDarkSurface(
+                    animation: _ambient,
+                    passage: _currentPassage,
+                    progress: _readingProgress,
+                    onTap: () => _openPassage(_currentPassage),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 46,
+              child: WayNorthDesktopReveal(
+                delay: const Duration(milliseconds: 385),
+                child: WayNorthDesktopHover(
+                  child: WayNorthDesktopPressFeedback(
+                    child: _LibraryCard(
+                    animation: _ambient,
+                    interaction: _earthInteraction,
+                    onExplore: () => _openWorkspace('Scripture Explorer'),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        )),
+      ],
+    );
+
+    Widget companionWorkspace() => WayNorthDesktopReveal(
+      delay: const Duration(milliseconds: 300),
+      duration: WayNorthMotion.hero,
+      offset: const Offset(.012, .008),
+      child: _NorthCompanionComposition(
+        character: character, portrait: _portrait, interaction: _portraitInteraction,
+        waveformAnimation: _ambient,
+        onChoose: _openCharacterPicker,
+        onExplore: () => _openWorkspace('Character Connections'),
+        characterCount: _characters.length, onLove: _paintLove,
+        isLoved: _isLoved, loveAnimation: _lovePaint));
+
+    return DecoratedBox(
+      key: const ValueKey('desktop_canvas_atmosphere'),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFF8F7F5), Color(0xFFF3F2F0), Color(0xFFF5F3F1)],
+          stops: [0, .58, 1],
+        ),
+      ),
+      child: WayNorthDesktopAtmosphere(
+        child: Padding(
+        padding: EdgeInsets.fromLTRB(horizontalInset, 18, horizontalInset, 12),
+        child: Column(children: [
+        WayNorthDesktopReveal(
+          delay: Duration.zero, duration: WayNorthMotion.surface,
+          offset: const Offset(0, -.012),
+          child: _TopBar(desktop: true, onProfile: _openCharacterPicker,
+            onSearch: _openScriptureSearch, onMenu: _openHomeMenu,
+            onNotifications: () => _showHomeNotice('Your notifications'))),
+        const SizedBox(height: 10),
+        const WayNorthDesktopReveal(
+          delay: Duration(milliseconds: 70), duration: WayNorthMotion.surface,
+          child: _DesktopWelcomeBar()),
+        const SizedBox(height: 12),
+        Expanded(child: LayoutBuilder(builder: (context, contentViewport) {
+          final workspaceHeight = narrowDesktop
+              ? 1018.0
+              : (contentViewport.maxHeight - 52).clamp(470.0, 610.0).toDouble();
+          return SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.only(bottom: 146),
+            child: Column(children: [
+              WayNorthDesktopReveal(
+                delay: const Duration(milliseconds: 145),
+                duration: WayNorthMotion.hero,
+                offset: const Offset(0, .012),
+                child: SizedBox(
+                height: workspaceHeight,
+                child: narrowDesktop
+                    ? Column(children: [
+                        SizedBox(height: 510, child: leftWorkspace()),
+                        const SizedBox(height: 18),
+                        SizedBox(height: 490, child: companionWorkspace()),
+                      ])
+                    : Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(flex: 56, child: leftWorkspace()),
+                          const SizedBox(width: 18),
+                          Expanded(flex: 44, child: companionWorkspace()),
+                        ],
+                      ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              WayNorthDesktopReveal(
+                delay: const Duration(milliseconds: 260),
+                child: _LivingInsightsStrip(readingSeconds: _readingSeconds)),
+              // Milestone 15: the Verse of the Day is intentionally the final
+              // desktop home-screen element. Existing dashboard sections above
+              // retain their established order and design.
+              WayNorthDesktopReveal(
+                delay: const Duration(milliseconds: 330),
+                duration: WayNorthMotion.hero,
+                child: WayNorthDesktopHover(
+                  child: const DailyScriptureHero(),
+                ),
+              ),
+            ]),
+          );
+        })),
+      ]),
+      ),
+      ),
+    );
+  });
 
 
   Widget _mobileDashboard() => CustomScrollView(
@@ -390,10 +577,10 @@ class _WayNorthHomeState extends State<WayNorthHome> with TickerProviderStateMix
             fontSize:16,color:ink,fontWeight:FontWeight.w500)),
           const SizedBox(height:18),
           Row(children:[
-            Expanded(child:_MobileMetricCard(icon:Icons.menu_book_rounded,
+            Expanded(child:_MobileMetricCard(icon:WayNorthIcons.bookOpen,
               title:'Books of the Bible',value:'66')),
             const SizedBox(width:10),
-            Expanded(child:_MobileMetricCard(icon:Icons.auto_stories_rounded,
+            Expanded(child:_MobileMetricCard(icon:WayNorthIcons.bookOpenText,
               title:'Avatar portraits',value:'${_characters.length}')),
           ]),
         ]),
@@ -479,48 +666,312 @@ class _DesktopWelcomeBarState extends State<_DesktopWelcomeBar> {
     } catch(e){if(!mounted)return;setState(() {_loading=false;_weatherError=e.toString().replaceFirst('Exception: ','');if(_place=='Finding your location…')_place='Location unavailable';});}
   }
   String _weatherDescription(int c){if(c==0)return 'Clear sky';if([1,2].contains(c))return 'Partly cloudy';if(c==3)return 'Overcast';if([45,48].contains(c))return 'Foggy';if([51,53,55,56,57].contains(c))return 'Drizzle';if([61,63,65,66,67,80,81,82].contains(c))return 'Rain showers';if([71,73,75,77,85,86].contains(c))return 'Snow';if([95,96,99].contains(c))return 'Thunderstorm';return 'Current conditions';}
-  IconData get _weatherIcon {final c=_weatherCode??0;if(c==0)return Icons.wb_sunny_rounded;if([1,2,3,45,48].contains(c))return Icons.cloud_rounded;if([95,96,99].contains(c))return Icons.thunderstorm_rounded;if([51,53,55,56,57,61,63,65,66,67,80,81,82].contains(c))return Icons.grain_rounded;return Icons.ac_unit_rounded;}
-  @override Widget build(BuildContext context){
-    final hour=_now.hour; final greeting=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
-    final date=MaterialLocalizations.of(context).formatFullDate(_now); final time=TimeOfDay.fromDateTime(_now).format(context);
-    return Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      Container(constraints:const BoxConstraints(minHeight:82),padding:const EdgeInsets.symmetric(horizontal:18,vertical:10),decoration:BoxDecoration(color:white.withOpacity(.76),borderRadius:BorderRadius.circular(20),border:Border.all(color:Colors.white),boxShadow:[BoxShadow(color:ink.withOpacity(.035),blurRadius:18,offset:const Offset(0,5))]),
-      child:Row(children:[
-        Container(width:42,height:42,decoration:BoxDecoration(color:coralSoft,borderRadius:BorderRadius.circular(14)),child:const Icon(Icons.wb_sunny_outlined,color:coral,size:21)),const SizedBox(width:12),
-        Expanded(flex:5,child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.center,children:[Text('$greeting, welcome back',style:const TextStyle(fontFamily:'SpaceGrotesk',fontSize:15,fontWeight:FontWeight.w700,color:ink)),Text('$date  ·  Your quiet space to explore the Word',style:const TextStyle(fontSize:9,color:grey))])),
-        Container(width:1,height:38,color:ink.withOpacity(.08)),const SizedBox(width:14),
-        Flexible(flex:4,child:Row(mainAxisSize:MainAxisSize.min,children:[Icon(Icons.location_on_outlined,size:14,color:coral),const SizedBox(width:4),Flexible(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.center,children:[Text(_place,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:10,fontWeight:FontWeight.w700,color:ink)),Text(_weatherError??'AUTOMATIC LOCATION',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:7,letterSpacing:.7,color:grey))]))])),
-        const SizedBox(width:12),Container(width:1,height:38,color:ink.withOpacity(.08)),const SizedBox(width:12),
-        Icon(_weatherIcon,color:coral,size:23),const SizedBox(width:7),Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[Text(_loading?'—':_temperature==null?'—':'${_temperature!.round()}°',style:const TextStyle(fontFamily:'SmoochSans',fontSize:27,height:1,fontWeight:FontWeight.w700,color:ink)),Text(_loading?'WEATHER':_weatherLabel.toUpperCase(),style:const TextStyle(fontSize:7,letterSpacing:.7,fontWeight:FontWeight.w800,color:grey))]),
-        const SizedBox(width:10),if(_humidity!=null)Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[Text('$_humidity%',style:const TextStyle(fontSize:11,fontWeight:FontWeight.w800,color:ink)),const Text('HUMIDITY',style:TextStyle(fontSize:6,letterSpacing:.6,color:grey))]),
-        const SizedBox(width:8),IconButton(tooltip:_weatherError??'Refresh location and weather',onPressed:()=>_refreshWeather(retryPlaceLookup:true),icon:Icon(_loading?Icons.hourglass_top_rounded:Icons.refresh_rounded,size:17,color:grey),visualDensity:VisualDensity.compact),
-        const SizedBox(width:8),Text(time,style:const TextStyle(fontFamily:'SmoochSans',fontSize:25,fontWeight:FontWeight.w700,color:ink)),const SizedBox(width:6),const Text('LOCAL TIME',style:TextStyle(fontSize:7,letterSpacing:1.1,fontWeight:FontWeight.w800,color:grey)),
-      ])),
-      Padding(padding:const EdgeInsets.only(top:4,right:8),
-        child:Align(alignment:Alignment.centerRight,
-          child:Wrap(alignment:WrapAlignment.end,crossAxisAlignment:WrapCrossAlignment.center,spacing:8,children:[
-            InkWell(onTap:()=>launchUrl(Uri.parse('https://open-meteo.com/')),
-              child:const Text('Weather data: Open-Meteo',style:TextStyle(fontSize:7,color:grey,decoration:TextDecoration.underline))),
-            InkWell(onTap:()=>launchUrl(Uri.parse('https://www.openstreetmap.org/copyright')),
-              child:const Text('© OpenStreetMap contributors',style:TextStyle(fontSize:7,color:grey,decoration:TextDecoration.underline))),
-          ]))),
-    ]);
+  IconData get _weatherIcon {final c=_weatherCode??0;if(c==0)return WayNorthIcons.sun;if([1,2,3,45,48].contains(c))return WayNorthIcons.cloud;if([95,96,99].contains(c))return WayNorthIcons.cloudLightning;if([51,53,55,56,57,61,63,65,66,67,80,81,82].contains(c))return WayNorthIcons.cloudRain;return WayNorthIcons.snowflake;}
+  @override Widget build(BuildContext context) {
+    final hour = _now.hour;
+    final greeting = hour < 12
+        ? 'Good morning'
+        : hour < 17
+            ? 'Good afternoon'
+            : 'Good evening';
+    final date = MaterialLocalizations.of(context).formatFullDate(_now);
+    final time = TimeOfDay.fromDateTime(_now).format(context);
+    final timeZone = _now.timeZoneName.isEmpty
+        ? 'LOCAL TIME'
+        : '${_now.timeZoneName.toUpperCase()} · LOCAL TIME';
+
+    Widget greetingBlock() => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(WayNorthIcons.sun, color: champagneRoseGold, size: 27),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    '$greeting, welcome back',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: 'SpaceGrotesk',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: ink,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    '$date  ·  Your quiet space to explore the Word',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 9, color: grey),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+
+    Widget locationBlock() => ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 220),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(WayNorthIcons.mapPin, size: 15, color: champagneRoseGold),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      _place,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: ink,
+                      ),
+                    ),
+                    Text(
+                      _weatherError ?? 'AUTOMATIC LOCATION',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 7,
+                        letterSpacing: .65,
+                        color: grey,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+
+    Widget weatherBlock() => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(_weatherIcon, color: champagneRoseGold, size: 24),
+            const SizedBox(width: 6),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  _loading
+                      ? '—'
+                      : _temperature == null
+                          ? '—'
+                          : '${_temperature!.round()}°',
+                  style: const TextStyle(
+                    fontFamily: 'SmoochSans',
+                    fontSize: 27,
+                    height: 1,
+                    fontWeight: FontWeight.w700,
+                    color: ink,
+                  ),
+                ),
+                Text(
+                  _loading ? 'WEATHER' : _weatherLabel.toUpperCase(),
+                  style: const TextStyle(
+                    fontSize: 7,
+                    letterSpacing: .65,
+                    fontWeight: FontWeight.w800,
+                    color: grey,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+
+    Widget humidityBlock() => _humidity == null
+        ? const SizedBox.shrink()
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '$_humidity%',
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: ink,
+                ),
+              ),
+              const Text(
+                'HUMIDITY',
+                style: TextStyle(fontSize: 6, letterSpacing: .6, color: grey),
+              ),
+            ],
+          );
+
+    Widget refreshControl() => IconButton(
+          tooltip: _weatherError ?? 'Refresh location and weather',
+          onPressed: _loading
+              ? null
+              : () => _refreshWeather(retryPlaceLookup: true),
+          icon: Icon(
+            _loading ? WayNorthIcons.hourglassHigh : WayNorthIcons.arrowsClockwise,
+            size: 17,
+            color: _loading ? grey.withOpacity(.55) : grey,
+          ),
+          visualDensity: VisualDensity.compact,
+          splashRadius: 18,
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints.tightFor(width: 30, height: 34),
+        );
+
+    Widget clockBlock() => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              time,
+              style: const TextStyle(
+                fontFamily: 'SmoochSans',
+                fontSize: 25,
+                fontWeight: FontWeight.w700,
+                color: ink,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              timeZone,
+              style: const TextStyle(
+                fontSize: 6.5,
+                letterSpacing: .75,
+                fontWeight: FontWeight.w800,
+                color: grey,
+              ),
+            ),
+          ],
+        );
+
+    Widget attribution() => Wrap(
+          alignment: WrapAlignment.end,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 9,
+          children: [
+            InkWell(
+              onTap: () => launchUrl(Uri.parse('https://open-meteo.com/')),
+              child: const Text(
+                'Weather data: Open-Meteo',
+                style: TextStyle(
+                  fontSize: 7,
+                  color: grey,
+                  decoration: TextDecoration.underline,
+                ),
+              ),
+            ),
+            InkWell(
+              onTap: () => launchUrl(
+                Uri.parse('https://www.openstreetmap.org/copyright'),
+              ),
+              child: const Text(
+                '© OpenStreetMap contributors',
+                style: TextStyle(
+                  fontSize: 7,
+                  color: grey,
+                  decoration: TextDecoration.underline,
+                ),
+              ),
+            ),
+          ],
+        );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 1050;
+        final details = Wrap(
+          alignment: compact ? WrapAlignment.start : WrapAlignment.end,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: compact ? 18 : 20,
+          runSpacing: 10,
+          children: [
+            locationBlock(),
+            weatherBlock(),
+            humidityBlock(),
+            refreshControl(),
+            clockBlock(),
+          ],
+        );
+
+        return Container(
+          key: const ValueKey('desktop_welcome_background_strip'),
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!compact)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(flex: 5, child: greetingBlock()),
+                    const SizedBox(width: 22),
+                    Expanded(flex: 7, child: details),
+                  ],
+                )
+              else ...[
+                greetingBlock(),
+                const SizedBox(height: 12),
+                details,
+              ],
+              const SizedBox(height: 4),
+              Align(
+                alignment: Alignment.centerRight,
+                child: attribution(),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 }
 
 class _LivingInsightsStrip extends StatelessWidget {
   final int readingSeconds;
   const _LivingInsightsStrip({required this.readingSeconds});
-  @override Widget build(BuildContext context)=>SizedBox(height:178,child:Row(children:[
-    Expanded(child:_InsightPanel(title:'ACTIVITY OBSERVATORY',subtitle:'Live reading-session progress',icon:Icons.show_chart_rounded,child:_SessionChart(readingSeconds:readingSeconds))),
-    const SizedBox(width:12),
-    Expanded(child:_InsightPanel(title:'HEARTBEAT FLOW',subtitle:'Illustrative ambient pulse · not a health reading',icon:Icons.favorite_rounded,child:const _HeartbeatFlow())),
-    const SizedBox(width:12),
-    Expanded(child:_InsightPanel(title:'TODAY’S VERSE',subtitle:'A moment to carry with you',icon:Icons.auto_awesome_rounded,child:const Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.center,children:[
-      Text('“The Lord is my shepherd; I shall not want.”',maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(fontFamily:'PlayfairDisplay',fontSize:17,height:1.2,fontWeight:FontWeight.w700,color:ink)),
-      SizedBox(height:7),Text('PSALM 23:1  ·  KING JAMES VERSION',style:TextStyle(fontSize:8,letterSpacing:1,fontWeight:FontWeight.w800,color:coral)),
-    ]))),
-  ]));
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 178,
+    child: Row(children: [
+      Expanded(child: WayNorthDesktopHover(
+        cursor: SystemMouseCursors.basic,
+        child: _InsightPanel(title: 'ACTIVITY OBSERVATORY',
+          subtitle: 'Live reading-session progress', icon: WayNorthIcons.chartLine,
+          child: _SessionChart(readingSeconds: readingSeconds)))),
+      const SizedBox(width: 12),
+      Expanded(child: WayNorthDesktopHover(
+        cursor: SystemMouseCursors.basic,
+        child: _InsightPanel(title: 'HEARTBEAT FLOW',
+          subtitle: 'Illustrative ambient pulse · not a health reading',
+          icon: WayNorthIcons.heart, child: const _HeartbeatFlow()))),
+      const SizedBox(width: 12),
+      Expanded(child: WayNorthDesktopHover(
+        cursor: SystemMouseCursors.basic,
+        child: _InsightPanel(title: 'TODAY’S VERSE',
+          subtitle: 'A moment to carry with you', icon: WayNorthIcons.sparkle,
+          child: const Column(crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text('“The Lord is my shepherd; I shall not want.”', maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontFamily: 'PlayfairDisplay', fontSize: 17,
+                height: 1.2, fontWeight: FontWeight.w700, color: ink)),
+            SizedBox(height: 7),
+            Text('PSALM 23:1  ·  KING JAMES VERSION',
+              style: TextStyle(fontSize: 8, letterSpacing: 1,
+                fontWeight: FontWeight.w800, color: champagneRoseGold)),
+          ])))),
+    ]),
+  );
 }
 class _InsightPanel extends StatelessWidget {
   final String title,subtitle; final IconData icon; final Widget child;
@@ -528,39 +979,101 @@ class _InsightPanel extends StatelessWidget {
   @override Widget build(BuildContext context)=>Container(padding:const EdgeInsets.all(14),
     decoration:BoxDecoration(color:white.withOpacity(.82),borderRadius:BorderRadius.circular(20),border:Border.all(color:Colors.white),boxShadow:[BoxShadow(color:ink.withOpacity(.035),blurRadius:18,offset:const Offset(0,5))]),
     child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      Row(children:[Icon(icon,size:14,color:coral),const SizedBox(width:7),Expanded(child:Text(title,style:const TextStyle(fontSize:8,letterSpacing:1.05,fontWeight:FontWeight.w800,color:ink))),]),
+      Row(children:[Icon(icon,size:14,color:champagneRoseGold),const SizedBox(width:7),Expanded(child:Text(title,style:const TextStyle(fontSize:8,letterSpacing:1.05,fontWeight:FontWeight.w800,color:ink))),]),
       const SizedBox(height:3),Text(subtitle,style:const TextStyle(fontSize:8,color:grey)),const SizedBox(height:7),Expanded(child:child),
     ]));
 }
-class _SessionChart extends StatelessWidget {
+class _SessionChart extends StatefulWidget {
   final int readingSeconds;
   const _SessionChart({required this.readingSeconds});
-  @override Widget build(BuildContext context)=>CustomPaint(painter:_SessionChartPainter(readingSeconds),child:const SizedBox.expand());
+  @override State<_SessionChart> createState() => _SessionChartState();
 }
-class _SessionChartPainter extends CustomPainter {
-  final int seconds;
-  _SessionChartPainter(this.seconds);
-  @override void paint(Canvas canvas,Size size){
-    final grid=Paint()..color=ink.withOpacity(.07)..strokeWidth=.7;
-    for(int i=1;i<4;i++){final y=size.height*i/4;canvas.drawLine(Offset(0,y),Offset(size.width,y),grid);}
-    // This sparkline visualises the current live session only; it does not invent historical days.
-    final progress=(seconds/1200).clamp(0.0,1.0);
-    final points=[.82,.80,.78,.76,.74,.70-(progress*.12),.69-(progress*.22),.68-(progress*.32),.67-(progress*.42),.66-(progress*.52)];
-    final path=Path();
-    for(int i=0;i<points.length;i++){final p=Offset(size.width*i/(points.length-1),size.height*points[i]);if(i==0)path.moveTo(p.dx,p.dy);else path.lineTo(p.dx,p.dy);}
-    final line=Paint()..color=coral..strokeWidth=2.2..style=PaintingStyle.stroke..strokeCap=StrokeCap.round;
-    canvas.drawPath(path,line);
-    final last=Offset(size.width,size.height*points.last);
-    canvas.drawCircle(last,3.4,Paint()..color=coral);
+
+class _SessionChartState extends State<_SessionChart> {
+  @override
+  Widget build(BuildContext context) {
+    final reduced = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: reduced ? Duration.zero : const Duration(milliseconds: 760),
+      curve: Curves.easeOutCubic,
+      builder: (context, reveal, _) => TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0,
+          end: (widget.readingSeconds / 1200).clamp(0.0, 1.0)),
+        duration: reduced ? Duration.zero : const Duration(milliseconds: 620),
+        curve: Curves.easeOutCubic,
+        builder: (context, progress, _) => ClipRect(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            widthFactor: reveal,
+            child: CustomPaint(
+              painter: _SessionChartPainter(progress),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      ),
+    );
   }
-  @override bool shouldRepaint(covariant _SessionChartPainter oldDelegate)=>oldDelegate.seconds!=seconds;
 }
+
+class _SessionChartPainter extends CustomPainter {
+  final double progress;
+  _SessionChartPainter(this.progress);
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final grid = Paint()..color = ink.withOpacity(.07)..strokeWidth = .7;
+    for (int i = 1; i < 4; i++) {
+      final y = size.height * i / 4;
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
+    }
+    // This sparkline visualises the current live session only; it does not invent historical days.
+    final points = [.82, .80, .78, .76, .74,
+      .70 - (progress * .12), .69 - (progress * .22),
+      .68 - (progress * .32), .67 - (progress * .42),
+      .66 - (progress * .52)];
+    final path = Path();
+    for (int i = 0; i < points.length; i++) {
+      final point = Offset(size.width * i / (points.length - 1),
+        size.height * points[i]);
+      if (i == 0) { path.moveTo(point.dx, point.dy); }
+      else { path.lineTo(point.dx, point.dy); }
+    }
+    final line = Paint()..color = champagneRoseGold..strokeWidth = 2.2
+      ..style = PaintingStyle.stroke..strokeCap = StrokeCap.round;
+    canvas.drawPath(path, line);
+    final last = Offset(size.width, size.height * points.last);
+    canvas.drawCircle(last, 3.4, Paint()..color = champagneRoseGold);
+  }
+  @override
+  bool shouldRepaint(covariant _SessionChartPainter oldDelegate) =>
+      oldDelegate.progress != progress;
+}
+
 class _HeartbeatFlow extends StatefulWidget {
   const _HeartbeatFlow();
   @override State<_HeartbeatFlow> createState()=>_HeartbeatFlowState();
 }
 class _HeartbeatFlowState extends State<_HeartbeatFlow> with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse=AnimationController(vsync:this,duration:const Duration(milliseconds:1800))..repeat();
+  late final AnimationController _pulse = AnimationController(
+    vsync: this, duration: const Duration(milliseconds: 2600));
+  bool _reducedMotion = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduced = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (reduced == _reducedMotion && (_pulse.isAnimating || reduced)) return;
+    _reducedMotion = reduced;
+    if (reduced) {
+      _pulse.stop();
+      _pulse.value = .18;
+    } else {
+      _pulse.repeat();
+    }
+  }
+
   @override void dispose(){_pulse.dispose();super.dispose();}
   @override Widget build(BuildContext context)=>AnimatedBuilder(animation:_pulse,builder:(context,_)=>CustomPaint(
     painter:_HeartbeatPainter(_pulse.value),child:const SizedBox.expand()));
@@ -572,8 +1085,8 @@ class _HeartbeatPainter extends CustomPainter {
     for(int i=0;i<=160;i++){final x=size.width*i/160;final phase=(i/160*2*math.pi-t*2*math.pi);final envelope=(.18+.82*(.5+.5*math.sin(phase*2.2)));final y=mid-math.sin(phase*5)*2.2*envelope;
       final spike=math.exp(-math.pow((i/160-.53),2)/.00045)*size.height*.36;
       path.lineTo(x,y-spike);}
-    canvas.drawPath(path,Paint()..color=coral.withOpacity(.16)..strokeWidth=5..style=PaintingStyle.stroke..maskFilter=const MaskFilter.blur(BlurStyle.normal,4));
-    canvas.drawPath(path,Paint()..color=coral..strokeWidth=1.8..style=PaintingStyle.stroke..strokeCap=StrokeCap.round);
+    canvas.drawPath(path,Paint()..color=champagneRoseGold.withOpacity(.16)..strokeWidth=5..style=PaintingStyle.stroke..maskFilter=const MaskFilter.blur(BlurStyle.normal,4));
+    canvas.drawPath(path,Paint()..color=champagneRoseGold..strokeWidth=1.8..style=PaintingStyle.stroke..strokeCap=StrokeCap.round);
   }
   @override bool shouldRepaint(covariant _HeartbeatPainter old)=>old.t!=t;
 }
@@ -583,14 +1096,14 @@ class _NorthGlass extends StatelessWidget {
   final Widget child; final EdgeInsets padding; final double radius;
   final Color tint;
   const _NorthGlass({required this.child,this.padding=const EdgeInsets.all(18),
-    this.radius=22,this.tint=const Color(0xDFFFFFFF)});
+    this.radius=22,this.tint=const Color(0xE8FFFFFF)});
   @override Widget build(BuildContext context)=>ClipRRect(
     borderRadius:BorderRadius.circular(radius),
     child:BackdropFilter(filter:ui.ImageFilter.blur(sigmaX:17,sigmaY:17),
       child:Container(padding:padding,decoration:BoxDecoration(color:tint,
         borderRadius:BorderRadius.circular(radius),
-        border:Border.all(color:Colors.white.withOpacity(.88),width:1),
-        boxShadow:[BoxShadow(color:ink.withOpacity(.055),blurRadius:24,offset:const Offset(0,8))]),child:child)));
+        border:Border.all(color:Colors.white.withOpacity(.78),width:1),
+        boxShadow:[BoxShadow(color:ink.withOpacity(.045),blurRadius:22,offset:const Offset(0,7))]),child:child)));
 }
 
 class _NorthStudySurface extends StatelessWidget {
@@ -599,47 +1112,263 @@ class _NorthStudySurface extends StatelessWidget {
   final int seconds;
   final String currentPassage;
   final VoidCallback onContinue, onBookmark, onExplore;
-  const _NorthStudySurface({required this.animation, required this.progress,
-    required this.seconds, required this.currentPassage, required this.onContinue,
-    required this.onBookmark, required this.onExplore});
-  String get _duration => '${(seconds ~/ 60).toString().padLeft(2,'0')}:${(seconds % 60).toString().padLeft(2,'0')}';
-  @override Widget build(BuildContext context)=>_NorthGlass(radius:25,
-    padding:const EdgeInsets.fromLTRB(20,16,20,14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      Row(children:[const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Text('TODAY’S STUDY',style:TextStyle(fontSize:9,letterSpacing:1.5,fontWeight:FontWeight.w800,color:grey)),
-        SizedBox(height:4),Text('A little time in the Word goes a long way.',style:TextStyle(fontSize:10,color:grey)),
-      ]),const Spacer(),_StudyAction(icon:Icons.bookmark_add_outlined,tooltip:'Save current passage',onTap:onBookmark),const SizedBox(width:6),_StudyAction(icon:Icons.search_rounded,tooltip:'Explore Scripture',onTap:onExplore)]),
-      const SizedBox(height:12),
-      Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Expanded(child:_NorthMetric(label:'CURRENT PASSAGE',value:currentPassage)),
-        Expanded(child:_NorthMetric(label:'READING TIME',value:_duration)),
-        Expanded(child:_NorthMetric(label:'READING STATUS',value:progress>=1?'Goal met':(seconds>0?'In progress':'Not started'))),
-        Column(crossAxisAlignment:CrossAxisAlignment.end,children:[
-          Text('${(progress*100).round()}%',style:const TextStyle(fontFamily:'SmoochSans',fontSize:39,height:.9,letterSpacing:-1,fontWeight:FontWeight.w700,color:ink)),
-          const Text('daily objective',style:TextStyle(fontSize:8,color:grey)),
-        ]),
-      ]),
-      const SizedBox(height:9),
-      Row(children:[Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(8),child:LinearProgressIndicator(value:progress,minHeight:5,backgroundColor:const Color(0xFFEAE7E2),valueColor:const AlwaysStoppedAnimation(coral)))),const SizedBox(width:10),Text('${(progress*20).round()} of 20 min',style:const TextStyle(fontSize:8,color:grey,fontWeight:FontWeight.w700))]),
-      const SizedBox(height:8),
-      Row(children:[const Icon(Icons.circle,size:6,color:coral),const SizedBox(width:6),const Text('YOUR READING RHYTHM',style:TextStyle(fontSize:8,letterSpacing:1,fontWeight:FontWeight.w800,color:grey)),const Spacer(),Text('TODAY · $_duration',style:const TextStyle(fontSize:8,color:grey))]),
-      const SizedBox(height:4),Expanded(child:CustomPaint(painter:NorthDotWavePainter(animation:animation),child:const SizedBox.expand())),
-      const SizedBox(height:5),
-      Row(children:[_StudyAction(icon:Icons.play_arrow_rounded,tooltip:'Continue reading',onTap:onContinue,label:'Continue reading'),const Spacer(),Text('DAILY GOAL · 20 MINUTES',style:TextStyle(fontSize:8,letterSpacing:.7,fontWeight:FontWeight.w800,color:grey))]),
-    ]));
+
+  const _NorthStudySurface({
+    required this.animation,
+    required this.progress,
+    required this.seconds,
+    required this.currentPassage,
+    required this.onContinue,
+    required this.onBookmark,
+    required this.onExplore,
+  });
+
+  String get _duration =>
+      '${(seconds ~/ 60).toString().padLeft(2, '0')}:${(seconds % 60).toString().padLeft(2, '0')}';
+
+  @override
+  Widget build(BuildContext context) {
+    final reducedMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final objective = progress.clamp(0.0, 1.0).toDouble();
+    final percentage = (objective * 100).round();
+
+    return Container(
+      key: const ValueKey('desktop_scripture_study_surface'),
+      child: _NorthGlass(
+        radius: 25,
+        padding: const EdgeInsets.fromLTRB(20, 15, 20, 13),
+        tint: const Color(0xF7FFFFFF),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Compact editorial heading and actions, following the reference's
+            // ECG title row and small circular action controls.
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'TODAY’S STUDY',
+                        style: TextStyle(
+                          fontSize: 9,
+                          letterSpacing: 1.45,
+                          fontWeight: FontWeight.w800,
+                          color: grey,
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'A little time in the Word goes a long way.',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 10, color: grey),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                _StudyAction(
+                  icon: WayNorthIcons.bookmarkSimple,
+                  tooltip: 'Save current passage',
+                  onTap: onBookmark,
+                ),
+                const SizedBox(width: 6),
+                _StudyAction(
+                  icon: WayNorthIcons.magnifyingGlass,
+                  tooltip: 'Explore Scripture',
+                  onTap: onExplore,
+                ),
+              ],
+            ),
+            const SizedBox(height: 13),
+
+            // Three concise reading facts on the left; the daily objective is
+            // the dominant numerical element on the right, like the reference.
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: _NorthMetric(
+                    label: 'CURRENT PASSAGE',
+                    value: currentPassage,
+                  ),
+                ),
+                _studyMetricDivider(),
+                Expanded(
+                  child: _NorthMetric(
+                    label: 'READING TIME',
+                    value: _duration,
+                  ),
+                ),
+                _studyMetricDivider(),
+                Expanded(
+                  child: _NorthMetric(
+                    label: 'READING STATUS',
+                    value: progress >= 1
+                        ? 'Goal met'
+                        : (seconds > 0 ? 'In progress' : 'Not started'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Container(
+                  width: 1,
+                  height: 42,
+                  color: const Color(0xFFECE9E5),
+                ),
+                const SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AnimatedSwitcher(
+                      duration: reducedMotion
+                          ? Duration.zero : const Duration(milliseconds: 300),
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      transitionBuilder: (child, animation) => FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0, .18), end: Offset.zero,
+                          ).animate(animation),
+                          child: child,
+                        ),
+                      ),
+                      child: Text(
+                        '$percentage%',
+                        key: ValueKey('daily_objective_percentage_$percentage'),
+                        style: const TextStyle(
+                          fontFamily: 'SmoochSans', fontSize: 43, height: .82,
+                          letterSpacing: -1.2, fontWeight: FontWeight.w700,
+                          color: ink,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    const Text(
+                      'daily objective',
+                      style: TextStyle(fontSize: 8, color: grey),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+
+            // Progress remains visible, but is deliberately quieter than the
+            // percentage and the waveform.
+            Row(
+              children: [
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween<double>(begin: 0, end: objective),
+                      duration: reducedMotion
+                          ? Duration.zero : const Duration(milliseconds: 680),
+                      curve: Curves.easeOutCubic,
+                      builder: (context, value, _) => LinearProgressIndicator(
+                        value: value,
+                        minHeight: 4,
+                        backgroundColor: const Color(0xFFEAE7E2),
+                        valueColor: const AlwaysStoppedAnimation(champagneRoseGold),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  '${(objective * 20).round()} of 20 min',
+                  style: const TextStyle(
+                    fontSize: 8,
+                    color: grey,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                const Icon(WayNorthIcons.circle, size: 6, color: champagneRoseGold),
+                const SizedBox(width: 6),
+                const Text(
+                  'YOUR READING RHYTHM',
+                  style: TextStyle(
+                    fontSize: 8,
+                    letterSpacing: 1,
+                    fontWeight: FontWeight.w800,
+                    color: grey,
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  'TODAY · $_duration',
+                  style: const TextStyle(fontSize: 8, color: grey),
+                ),
+              ],
+            ),
+            const SizedBox(height: 3),
+
+            // The waveform receives the flexible visual area. Its painter is
+            // intentionally unchanged here; waveform redesign is Milestone 4.
+            Expanded(
+              child: CustomPaint(
+                key: const ValueKey('scripture_study_waveform'),
+                painter: NorthDotWavePainter(animation: animation),
+                child: const SizedBox.expand(),
+              ),
+            ),
+            const SizedBox(height: 5),
+            Row(
+              children: [
+                _StudyAction(
+                  icon: WayNorthIcons.play,
+                  tooltip: 'Continue reading',
+                  onTap: onContinue,
+                  label: 'Continue reading',
+                ),
+                const Spacer(),
+                const Text(
+                  'DAILY GOAL · 20 MINUTES',
+                  style: TextStyle(
+                    fontSize: 8,
+                    letterSpacing: .7,
+                    fontWeight: FontWeight.w800,
+                    color: grey,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _studyMetricDivider() => Container(
+        width: 1,
+        height: 30,
+        margin: const EdgeInsets.symmetric(horizontal: 9),
+        color: const Color(0xFFF0EEEB),
+      );
 }
 
 class _StudyAction extends StatelessWidget {
   final IconData icon; final String tooltip; final VoidCallback onTap; final String? label;
   const _StudyAction({required this.icon,required this.tooltip,required this.onTap,this.label});
-  @override Widget build(BuildContext context)=>Tooltip(message:tooltip,child:InkWell(onTap:onTap,borderRadius:BorderRadius.circular(18),child:Container(padding:EdgeInsets.symmetric(horizontal:label==null?8:10,vertical:7),decoration:BoxDecoration(color:label==null?const Color(0xFFF4F2EF):coralSoft,borderRadius:BorderRadius.circular(18)),child:Row(mainAxisSize:MainAxisSize.min,children:[Icon(icon,size:13,color:label==null?ink:coral),if(label!=null)...[const SizedBox(width:5),Text(label!,style:const TextStyle(fontSize:9,fontWeight:FontWeight.w800,color:ink))]]))));
+  @override Widget build(BuildContext context)=>Tooltip(message:tooltip,child:InkWell(onTap:onTap,borderRadius:BorderRadius.circular(18),child:Container(padding:EdgeInsets.symmetric(horizontal:label==null?8:10,vertical:7),decoration:BoxDecoration(color:label==null?const Color(0xFFF4F2EF):champagneRoseGoldTint,borderRadius:BorderRadius.circular(18)),child:Row(mainAxisSize:MainAxisSize.min,children:[Icon(icon,size:13,color:label==null?ink:champagneRoseGold),if(label!=null)...[const SizedBox(width:5),Text(label!,style:const TextStyle(fontSize:9,fontWeight:FontWeight.w800,color:ink))]]))));
 }
 
 class _NorthMetric extends StatelessWidget {
   final String label,value; const _NorthMetric({required this.label,required this.value});
   @override Widget build(BuildContext context)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
     Text(label,style:const TextStyle(fontSize:8,letterSpacing:1,fontWeight:FontWeight.w800,color:grey)),
-    const SizedBox(height:5),Text(value,style:const TextStyle(fontSize:12,fontWeight:FontWeight.w700,color:ink)),
+    const SizedBox(height:5),Text(value,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:12,fontWeight:FontWeight.w700,color:ink)),
   ]);
 }
 
@@ -649,92 +1378,614 @@ class _NorthDeviceSurface extends StatelessWidget {
     Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.center,children:[
       const Text('YOUR LIBRARY',maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:8,letterSpacing:1.1,fontWeight:FontWeight.w800,color:grey)),
       const SizedBox(height:7),
-      const Icon(Icons.menu_book_rounded,size:21,color:coral),
+      const Icon(WayNorthIcons.bookOpen,size:21,color:champagneRoseGold),
       const SizedBox(height:4),
       const Text('Books of the Bible',maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:11,fontWeight:FontWeight.w700,color:ink)),
       const SizedBox(height:2),
       const Text('66 books · Old & New Testament',maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:7,color:grey)),
       const SizedBox(height:6),
-      const Row(children:[Icon(Icons.check_circle,size:10,color:green),SizedBox(width:4),Flexible(child:Text('Ready to explore',maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(fontFamily:'DancingScript',fontSize:10,color:grey)))]),
+      const Row(children:[Icon(WayNorthIcons.checkCircle,size:10,color:green),SizedBox(width:4),Flexible(child:Text('Ready to explore',maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(fontFamily:'DancingScript',fontSize:10,color:grey)))]),
     ])),
     const SizedBox(width:5),MouseRegion(cursor:SystemMouseCursors.click,child:GestureDetector(onTap:onTap,
       child:Container(width:52,height:66,decoration:BoxDecoration(color:const Color(0xFFF5F2ED),borderRadius:BorderRadius.circular(15)),
-        child:const Icon(Icons.auto_stories_rounded,size:31,color:Color(0xFFB9A58D))))),
+        child:const Icon(WayNorthIcons.bookOpenText,size:31,color:Color(0xFFB9A58D))))),
   ]));
 }
 
 class _NorthDarkSurface extends StatelessWidget {
-  final Animation<double> animation; final String passage; final double progress; final VoidCallback onTap;
-  const _NorthDarkSurface({required this.animation,required this.passage,required this.progress,required this.onTap});
-  @override Widget build(BuildContext context)=>MouseRegion(cursor:SystemMouseCursors.click,child:GestureDetector(onTap:onTap,child:ClipRRect(borderRadius:BorderRadius.circular(22),child:Container(
-    padding:const EdgeInsets.all(16),decoration:const BoxDecoration(gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF292827),Color(0xFF101010)])),
-    child:Stack(children:[Positioned(right:-8,top:-14,child:Icon(Icons.auto_awesome,size:112,color:Colors.white.withOpacity(.045))),
-      Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Row(children:[const Text('RECENT DISCOVERY',style:TextStyle(fontSize:8,letterSpacing:1.3,fontWeight:FontWeight.w800,color:Color(0xFFB9B5B1))),const Spacer(),Icon(Icons.north_east,size:13,color:Colors.white.withOpacity(.7))]),
-        const SizedBox(height:5),Text(passage, maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontFamily:'CaacupeOne',fontSize:14,fontWeight:FontWeight.w700,color:white)),
-        const Spacer(),Row(crossAxisAlignment:CrossAxisAlignment.end,children:[
-          Text('${(progress*100).round()}%',style:const TextStyle(fontSize:27,height:.9,letterSpacing:-1.5,fontWeight:FontWeight.w700,color:white)),
-          const SizedBox(width:4),const Flexible(child:Text('daily rhythm',maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:7,color:Color(0xFFB9B5B1)))),
-          const SizedBox(width:4),Expanded(child:SizedBox(height:42,child:Lottie.asset('assets/animations/wave_accent.json',fit:BoxFit.contain,repeat:true))),
-        ]),
-      ]),
-    ])))));
+  final Animation<double> animation;
+  final String passage;
+  final double progress;
+  final VoidCallback onTap;
+
+  const _NorthDarkSurface({
+    required this.animation,
+    required this.passage,
+    required this.progress,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          key: const ValueKey('recent_discovery_surface'),
+          onTap: onTap,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: Container(
+              key: const ValueKey('recent_discovery_card_background'),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFFFFFFFF), Color(0xFFFFFCFA)],
+                ),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: const Color(0xFFECE8E4), width: .8),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x100F1720),
+                    blurRadius: 18,
+                    offset: Offset(0, 7),
+                  ),
+                ],
+              ),
+              child: Stack(
+                clipBehavior: Clip.hardEdge,
+                children: [
+                  // The existing warm-accent Lottie is now a substantial visual
+                  // accent, anchored to the lower-right so it never competes
+                  // with the discovery title or passage on the left.
+                  Positioned(
+                    right: -8,
+                    bottom: -7,
+                    width: 118,
+                    height: 90,
+                    child: IgnorePointer(
+                      child: ExcludeSemantics(
+                        child: AnimatedBuilder(
+                          animation: animation,
+                          child: Lottie.asset(
+                            'assets/animations/wave_accent.json',
+                            key: const ValueKey('recent_discovery_lottie'),
+                            fit: BoxFit.contain,
+                            alignment: Alignment.bottomRight,
+                            repeat: true,
+                            animate: true,
+                          ),
+                          builder: (context, child) => Opacity(
+                            opacity: .88 + animation.value.clamp(0.0, 1.0) * .08,
+                            child: child,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    right: 0,
+                    bottom: 0,
+                    width: 126,
+                    height: 54,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              const Color(0xFFFFFCFA).withOpacity(0),
+                              const Color(0xFFFFFCFA).withOpacity(.28),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(15, 14, 14, 13),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 19,
+                              height: 19,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFFFFEEE9),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                WayNorthIcons.sparkle,
+                                size: 10,
+                                color: champagneRoseGold,
+                              ),
+                            ),
+                            const SizedBox(width: 7),
+                            const Expanded(
+                              child: Text(
+                                'RECENT DISCOVERY',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 8,
+                                  letterSpacing: 1.05,
+                                  fontWeight: FontWeight.w800,
+                                  color: grey,
+                                ),
+                              ),
+                            ),
+                            Container(
+                              width: 25,
+                              height: 25,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF5F2EF),
+                                borderRadius: BorderRadius.circular(9),
+                              ),
+                              child: const Icon(
+                                WayNorthIcons.arrowUpRight,
+                                size: 13,
+                                color: ink,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: 94,
+                          child: AnimatedSwitcher(
+                            duration: (MediaQuery.maybeOf(context)?.disableAnimations ?? false)
+                                ? Duration.zero : const Duration(milliseconds: 300),
+                            switchInCurve: Curves.easeOutCubic,
+                            switchOutCurve: Curves.easeInCubic,
+                            transitionBuilder: (child, animation) => FadeTransition(
+                              opacity: animation,
+                              child: SlideTransition(
+                                position: Tween<Offset>(
+                                  begin: const Offset(0, .10), end: Offset.zero,
+                                ).animate(animation),
+                                child: child,
+                              ),
+                            ),
+                            child: Text(
+                              passage,
+                              key: ValueKey('recent_discovery_passage_$passage'),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontFamily: 'CaacupeOne', fontSize: 15,
+                                height: 1.08, fontWeight: FontWeight.w700,
+                                color: ink,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const SizedBox(
+                          width: 94,
+                          child: Text(
+                            'Continue exploring the Word',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: 'OpenSans',
+                              fontSize: 8,
+                              height: 1.25,
+                              color: grey,
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            AnimatedSwitcher(
+                              duration: (MediaQuery.maybeOf(context)?.disableAnimations ?? false)
+                                  ? Duration.zero : const Duration(milliseconds: 280),
+                              transitionBuilder: (child, animation) => FadeTransition(
+                                opacity: animation,
+                                child: SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: const Offset(0, .12), end: Offset.zero,
+                                  ).animate(animation),
+                                  child: child,
+                                ),
+                              ),
+                              child: Text(
+                                '${(progress * 100).round()}%',
+                                key: ValueKey('recent_discovery_progress_${(progress * 100).round()}'),
+                                style: const TextStyle(
+                                  fontSize: 25, height: .92, letterSpacing: -1.1,
+                                  fontWeight: FontWeight.w800, color: ink,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            const Padding(
+                              padding: EdgeInsets.only(bottom: 2),
+                              child: Text(
+                                'daily rhythm',
+                                style: TextStyle(
+                                  fontSize: 7,
+                                  fontWeight: FontWeight.w600,
+                                  color: grey,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
 }
 
 class _NorthCompanionComposition extends StatelessWidget {
-  final BiblicalCharacter? character; final AnimationController portrait,interaction;
-  final VoidCallback onChoose,onExplore,onLove;
-  final bool isLoved; final Animation<double> loveAnimation; final int characterCount;
-  const _NorthCompanionComposition({required this.character,required this.portrait,
-    required this.interaction,required this.onChoose,required this.onExplore,
-    required this.onLove,required this.isLoved,required this.loveAnimation,required this.characterCount});
-  @override Widget build(BuildContext context)=>LayoutBuilder(builder:(context,c){
-    final w=c.maxWidth; final h=c.maxHeight;
-    return Stack(clipBehavior:Clip.none,children:[
-      Positioned(left:0,top:8,child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        const Text('YOUR BIBLICAL COMPANION',style:TextStyle(fontSize:9,letterSpacing:1.5,fontWeight:FontWeight.w800,color:grey)),
-        const SizedBox(height:6),Text(character?.name??'Your companion',style:const TextStyle(fontFamily:'DMSans',fontSize:27,height:1,fontWeight:FontWeight.w700,letterSpacing:-.6,color:ink)),
-        const SizedBox(height:5),Text(character?.role??'A guide through Scripture',style:const TextStyle(fontFamily:'Caveat',fontSize:15,color:grey)),
-      ])),
-      Positioned(right:2,top:0,child:Row(children:[
-        AnimatedBuilder(animation:loveAnimation,builder:(context,child){
-          final t=loveAnimation.value;
-          final paintProgress=isLoved?t:1-t;
-          final painted=Color.lerp(ink,coral,paintProgress) ?? ink;
-          return Transform.scale(scale:1+math.sin(t*math.pi)*.28,child:Material(
-            color:Colors.white.withOpacity(.92),shape:const CircleBorder(),
-            child:InkWell(onTap:onLove,customBorder:const CircleBorder(),child:Container(
-              width:31,height:31,decoration:BoxDecoration(shape:BoxShape.circle,
-                border:Border.all(color:isLoved?coral.withOpacity(.35):const Color(0xFFECECE9))),
-              child:Center(child:Icon(isLoved?Icons.favorite_rounded:Icons.favorite_border_rounded,
-                size:16,color:painted))))));
-        }),const SizedBox(width:7),_smallCircle(Icons.more_horiz_rounded)])),
-      if(character!=null) Positioned(right:-w*.035,top:h*.015,width:w*.68,height:h*.78,
-        child:AnimatedBuilder(animation:Listenable.merge([portrait,interaction]),builder:(context,child){
-          final pulse=math.sin(interaction.value*math.pi);
-          return Opacity(opacity:portrait.value.clamp(0.0,1.0).toDouble(),child:Transform.translate(offset:Offset(0,(1-portrait.value)*18-pulse*7),child:Transform.scale(scale:1+pulse*.035,child:child)));
-        },child:MouseRegion(cursor:SystemMouseCursors.click,child:GestureDetector(onTap:onChoose,
-          child:Image.asset('$avatarRoot${character!.path}',fit:BoxFit.contain,alignment:Alignment.bottomCenter,errorBuilder:(_,__,___)=>const SizedBox()))))),
-      Positioned(left:0,top:h*.18,child:Wrap(spacing:6,runSpacing:6,children:[_NorthPill(icon:Icons.history_rounded,text:character?.ageLine??'Life recorded in Scripture'),_NorthPill(icon:Icons.menu_book_outlined,text:character?.testament??'Scripture'),const _NorthPill(icon:Icons.auto_awesome_outlined,text:'Companion') ])),
-      Positioned(right:0,top:h*.40,child:_NorthGlass(radius:15,padding:const EdgeInsets.symmetric(horizontal:11,vertical:9),tint:const Color(0xDDFBFBFA),child:Row(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.auto_awesome_rounded,size:12,color:coral),const SizedBox(width:6),Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('SCRIPTURE PROFILE',style:TextStyle(fontSize:7,letterSpacing:.7,fontWeight:FontWeight.w800,color:grey)),Text(character?.testament??'Biblical figure',style:const TextStyle(fontSize:9,fontWeight:FontWeight.w800,color:ink))])]))),
-      Positioned(left:0,top:h*.53,child:_NorthGlass(radius:15,padding:const EdgeInsets.symmetric(horizontal:10,vertical:8),tint:const Color(0xDDFBFBFA),child:Row(mainAxisSize:MainAxisSize.min,children:[SizedBox(width:52,height:22,child:CustomPaint(painter:NorthDotWavePainter(animation:const AlwaysStoppedAnimation<double>(0)))),const SizedBox(width:7),Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('LIFE & LEGACY',style:TextStyle(fontSize:7,letterSpacing:.7,fontWeight:FontWeight.w800,color:grey)),Text(character?.role??'Explore their story',style:const TextStyle(fontSize:8,fontWeight:FontWeight.w700,color:ink))])]))),
-      Positioned(left:0,right:0,bottom:h*.235,child:_NorthGlass(radius:19,padding:const EdgeInsets.fromLTRB(15,12,15,11),tint:const Color(0xDDFBFBFA),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Row(children:[const Icon(Icons.favorite_rounded,size:12,color:coral),const SizedBox(width:6),const Text('A STORY WORTH KNOWING',style:TextStyle(fontFamily:'SmoochSans',fontSize:10,letterSpacing:1,fontWeight:FontWeight.w800,color:grey)),const Spacer(),TextButton(onPressed:onExplore,style:TextButton.styleFrom(padding:EdgeInsets.zero,minimumSize:Size.zero,tapTargetSize:MaterialTapTargetSize.shrinkWrap),child:const Text('Explore',style:TextStyle(fontSize:9,color:ink,fontWeight:FontWeight.w700)))]),
-        const Text('Discover the people, places and moments woven through the Bible.',style:TextStyle(fontFamily:'OpenSans',fontSize:10,height:1.3,color:ink)),
-      ]))),
-      Positioned(left:0,right:0,bottom:0,height:h*.215,child:Row(children:[
-        Expanded(child:_NorthGlass(radius:18,padding:const EdgeInsets.all(13),tint:const Color(0xEFFFFFFF),child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
-          const Text('PORTRAITS',style:TextStyle(fontFamily:'Zeyada',fontSize:13,letterSpacing:1,fontWeight:FontWeight.w800,color:grey)),
-          Text('$characterCount',style:const TextStyle(fontSize:29,height:1,fontWeight:FontWeight.w700,color:ink)),
-          const Text('Available portrait assets',style:TextStyle(fontSize:8,color:grey)),
-        ]))),const SizedBox(width:9),
-        Expanded(child:_NorthGlass(radius:18,padding:const EdgeInsets.all(13),tint:const Color(0xEFFFFFFF),child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
-          const Text('SCRIPTURE',style:TextStyle(fontFamily:'ShadowsIntoLight',fontSize:10,letterSpacing:1,fontWeight:FontWeight.w800,color:grey)),
-          const Text('66',style:TextStyle(fontSize:29,height:1,fontWeight:FontWeight.w700,color:ink)),
-          const Text('Books in the Bible',style:TextStyle(fontSize:8,color:grey)),
-        ]))),
-      ])),
-      Positioned(right:0,bottom:h*.245,child:Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:9),decoration:BoxDecoration(color:ink,borderRadius:BorderRadius.circular(13),boxShadow:[BoxShadow(color:ink.withOpacity(.16),blurRadius:18,offset:const Offset(0,6))]),child:const Row(children:[Icon(Icons.auto_awesome,size:12,color:white),SizedBox(width:6),Text('Growing in the Word',style:TextStyle(fontFamily:'OpenSans',fontSize:8,fontWeight:FontWeight.w600,color:white))]))),
+  final BiblicalCharacter? character;
+  final AnimationController portrait, interaction;
+  final Animation<double> waveformAnimation;
+  final VoidCallback onChoose, onExplore, onLove;
+  final bool isLoved;
+  final Animation<double> loveAnimation;
+  final int characterCount;
+
+  const _NorthCompanionComposition({
+    required this.character,
+    required this.portrait,
+    required this.interaction,
+    required this.waveformAnimation,
+    required this.onChoose,
+    required this.onExplore,
+    required this.onLove,
+    required this.isLoved,
+    required this.loveAnimation,
+    required this.characterCount,
+  });
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+    final w = c.maxWidth;
+    final h = c.maxHeight;
+    final compact = w < 470 || h < 520;
+    final reducedMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final nameSize = compact ? 25.0 : 29.0;
+    final portraitWidth = w * (compact ? .59 : .63);
+    final portraitHeight = h * (compact ? .58 : .63);
+    final waveTop = h * .405;
+    final waveHeight = (h * .205).clamp(88.0, 112.0);
+    final storyBottom = h * .155;
+    final metricHeight = h * .135;
+
+    Widget wavePanel({
+      required String title,
+      required String descriptor,
+      required String detail,
+      required double phase,
+      required double amplitude,
+      required int variant,
+    }) => _NorthGlass(
+      radius: 16,
+      padding: const EdgeInsets.fromLTRB(11, 9, 11, 8),
+      tint: const Color(0xF2FFFFFF),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Expanded(child: Text(title, maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 7.5, letterSpacing: .85,
+                fontWeight: FontWeight.w800, color: grey))),
+            const Icon(WayNorthIcons.waveform, size: 11, color: champagneRoseGold),
+          ]),
+          const SizedBox(height: 2),
+          Text(descriptor, maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 8.5, fontWeight: FontWeight.w700,
+              color: ink)),
+          const SizedBox(height: 5),
+          Expanded(child: CustomPaint(
+            key: ValueKey(title == 'LIFE & LEGACY'
+              ? 'companion_legacy_waveform_primary'
+              : 'companion_legacy_waveform_secondary'),
+            painter: NorthDotWavePainter(animation: waveformAnimation,
+              phaseOffset: phase, amplitudeScale: amplitude, variant: variant),
+            child: const SizedBox.expand())),
+          const SizedBox(height: 3),
+          Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 7, color: grey)),
+        ],
+      ),
+    );
+
+    return Stack(clipBehavior: Clip.none, children: [
+      // A restrained editorial heading anchors the column while the portrait
+      // remains an independent cut-out, never enclosed in a card or avatar.
+      Positioned(
+        left: 0, top: 4, width: w * .68,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('YOUR BIBLICAL COMPANION', style: TextStyle(
+            fontSize: 8.5, letterSpacing: 1.45,
+            fontWeight: FontWeight.w800, color: grey)),
+          const SizedBox(height: 6),
+          AnimatedSwitcher(
+            duration: reducedMotion
+                ? Duration.zero : const Duration(milliseconds: 360),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, .12), end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              ),
+            ),
+            child: Column(
+              key: ValueKey('companion_identity_${character?.name}_${character?.role}'),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(character?.name ?? 'Your companion', maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontFamily: 'DMSans', fontSize: nameSize,
+                    height: 1, fontWeight: FontWeight.w700,
+                    letterSpacing: -.8, color: ink)),
+                const SizedBox(height: 4),
+                Text(character?.role ?? 'A guide through Scripture',
+                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontFamily: 'Caveat', fontSize: 15,
+                    color: grey)),
+              ],
+            ),
+          ),
+        ]),
+      ),
+
+      if (character != null)
+        Positioned(
+          right: -w * .015, top: h * .105,
+          width: portraitWidth, height: portraitHeight,
+          child: AnimatedBuilder(
+            animation: Listenable.merge([portrait, interaction]),
+            builder: (context, child) {
+              final pulse = math.sin(interaction.value * math.pi);
+              return Opacity(
+                opacity: portrait.value.clamp(0.0, 1.0).toDouble(),
+                child: Transform.translate(
+                  offset: Offset(0, (1 - portrait.value) * 14 - pulse * 3),
+                  child: Transform.scale(scale: 1 + pulse * .012, child: child),
+                ),
+              );
+            },
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                key: const ValueKey('companion_portrait_anchor'),
+                onTap: onChoose,
+                child: AnimatedSwitcher(
+                  duration: reducedMotion
+                      ? Duration.zero : const Duration(milliseconds: 520),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  layoutBuilder: (current, previous) => Stack(
+                    alignment: Alignment.bottomCenter,
+                    children: [...previous, if (current != null) current],
+                  ),
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(.035, .015), end: Offset.zero,
+                      ).animate(animation),
+                      child: child,
+                    ),
+                  ),
+                  child: Image.asset(
+                    '$avatarRoot${character!.path}',
+                    key: ValueKey('companion_portrait_${character!.path}'),
+                    fit: BoxFit.contain, alignment: Alignment.bottomCenter,
+                    errorBuilder: (_, __, ___) => const SizedBox(),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+
+      // Compact factual metadata. Lifespan is shown only when the catalogue
+      // records it; otherwise the UI states that Scripture does not record it.
+      Positioned(
+        left: 0, top: h * .185, width: w * .49,
+        child: Wrap(spacing: 5, runSpacing: 5, children: [
+          _NorthPill(icon: WayNorthIcons.clockCounterClockwise,
+            text: character?.ageLine ?? 'Age not recorded in Scripture'),
+          _NorthPill(icon: WayNorthIcons.bookOpen,
+            text: character?.testament ?? 'Scripture'),
+        ]),
+      ),
+
+      Positioned(
+        right: 0, top: 0,
+        child: Row(children: [
+          AnimatedBuilder(
+            animation: loveAnimation,
+            builder: (context, child) {
+              final t = loveAnimation.value;
+              final painted = Color.lerp(ink, champagneRoseGold, isLoved ? t : 1 - t) ?? ink;
+              return Transform.scale(
+                scale: 1 + math.sin(t * math.pi) * .18,
+                child: Material(
+                  color: Colors.white.withOpacity(.95),
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    onTap: onLove, customBorder: const CircleBorder(),
+                    child: Container(width: 31, height: 31,
+                      decoration: BoxDecoration(shape: BoxShape.circle,
+                        border: Border.all(color: isLoved
+                          ? champagneRoseGold.withOpacity(.35) : const Color(0xFFECECE9))),
+                      child: Center(child: WayNorthAnimatedIcon(
+                        icon: isLoved ? WayNorthIcons.heartFill : WayNorthIcons.heart,
+                        stateKey: isLoved,
+                        size: 15,
+                        color: painted,
+                        reducedMotion: MediaQuery.maybeOf(context)?.disableAnimations ?? false,
+                      )),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+          const SizedBox(width: 6),
+          _smallCircle(WayNorthIcons.dotsThree),
+        ]),
+      ),
+
+      // Two coordinated, non-quantitative dot visualizations echo the
+      // reference's paired right-column waveforms. Captions describe story
+      // and Scripture context; neither graphic represents invented data.
+      Positioned(
+        left: 0, right: 0, top: waveTop, height: waveHeight,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Expanded(child: wavePanel(
+            title: 'LIFE & LEGACY',
+            descriptor: 'A life remembered in Scripture',
+            detail: character?.ageReference.isNotEmpty == true
+              ? 'Catalogue note · ${character!.ageReference}'
+              : 'Narrative portrait · no lifespan metric',
+            phase: .45, amplitude: .96, variant: 0)),
+          const SizedBox(width: 8),
+          Expanded(child: wavePanel(
+            title: 'SCRIPTURE THREAD',
+            descriptor: character?.testament ?? 'Biblical narrative',
+            detail: character?.ageReference.isNotEmpty == true
+              ? 'Related catalogue reference'
+              : 'Explore the character’s biblical setting',
+            phase: 2.1, amplitude: .78, variant: 1)),
+        ]),
+      ),
+
+      // The story card sits below the waveform pair, overlapping only the
+      // lower portrait silhouette and retaining the original Explore action.
+      Positioned(
+        left: 0, right: 0, bottom: storyBottom + metricHeight + 9,
+        child: _NorthGlass(
+          radius: 17,
+          padding: const EdgeInsets.fromLTRB(13, 9, 13, 9),
+          tint: const Color(0xF0FFFFFF),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                const Icon(WayNorthIcons.bookOpenText, size: 12, color: champagneRoseGold),
+                const SizedBox(width: 6),
+                const Expanded(child: Text('A STORY WORTH KNOWING',
+                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontFamily: 'SmoochSans', fontSize: 10,
+                    letterSpacing: 1, fontWeight: FontWeight.w800, color: grey))),
+                TextButton(
+                  onPressed: onExplore,
+                  style: TextButton.styleFrom(padding: EdgeInsets.zero,
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                  child: const Text('Explore', style: TextStyle(
+                    fontSize: 9, color: ink, fontWeight: FontWeight.w700)),
+                ),
+              ]),
+              const Text(
+                'Discover the people, places and moments woven through the Bible.',
+                maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontFamily: 'OpenSans', fontSize: 9.5,
+                  height: 1.25, color: ink)),
+            ],
+          ),
+        ),
+      ),
+
+      // A quiet floating state label signals the current companion context;
+      // it is decorative and does not imply measured spiritual progress.
+      Positioned(
+        left: 0, top: h * .345,
+        child: IgnorePointer(child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+          decoration: BoxDecoration(color: ink.withOpacity(.94),
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [BoxShadow(color: ink.withOpacity(.12),
+              blurRadius: 12, offset: const Offset(0, 4))]),
+          child: const Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(WayNorthIcons.sparkle, size: 10, color: white),
+            SizedBox(width: 5),
+            Text('COMPANION SELECTED', style: TextStyle(
+              fontFamily: 'OpenSans', fontSize: 7,
+              letterSpacing: .45, fontWeight: FontWeight.w700, color: white)),
+          ]),
+        )),
+      ),
+
+      // Transparent metric surfaces carry only catalogue and Bible facts.
+      Positioned(
+        left: 0, right: 0, bottom: 0, height: metricHeight,
+        child: Row(children: [
+          Expanded(child: _NorthGlass(
+            radius: 16,
+            padding: const EdgeInsets.fromLTRB(12, 8, 10, 7),
+            tint: const Color(0xF2FFFFFF),
+            child: Row(children: [
+              Container(width: 30, height: 30,
+                decoration: BoxDecoration(color: champagneRoseGold.withOpacity(.10),
+                  borderRadius: BorderRadius.circular(10)),
+                child: const Icon(WayNorthIcons.userFocus,
+                  size: 16, color: champagneRoseGold)),
+              const SizedBox(width: 9),
+              Expanded(child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text('$characterCount', style: const TextStyle(
+                    fontSize: 23, height: 1, fontWeight: FontWeight.w800,
+                    color: ink)),
+                  const SizedBox(height: 3),
+                  const Text('PORTRAIT RECORDS', maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 6.5, letterSpacing: .55,
+                      fontWeight: FontWeight.w800, color: grey)),
+                ],
+              )),
+            ]),
+          )),
+          const SizedBox(width: 8),
+          Expanded(child: _NorthGlass(
+            radius: 16,
+            padding: const EdgeInsets.fromLTRB(12, 8, 10, 7),
+            tint: const Color(0xF2FFFFFF),
+            child: Row(children: [
+              Container(width: 30, height: 30,
+                decoration: BoxDecoration(color: const Color(0xFF8B9B83)
+                  .withOpacity(.12), borderRadius: BorderRadius.circular(10)),
+                child: const Icon(WayNorthIcons.bookOpen,
+                  size: 16, color: Color(0xFF71866A))),
+              const SizedBox(width: 9),
+              const Expanded(child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text('66', style: TextStyle(fontSize: 23, height: 1,
+                    fontWeight: FontWeight.w800, color: ink)),
+                  SizedBox(height: 3),
+                  Text('BOOKS IN THE BIBLE', maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 6.5, letterSpacing: .45,
+                      fontWeight: FontWeight.w800, color: grey)),
+                ],
+              )),
+            ]),
+          )),
+        ]),
+      ),
     ]);
   });
 }
@@ -745,27 +1996,112 @@ class _NorthPill extends StatelessWidget {
 }
 
 class NorthDotWavePainter extends CustomPainter {
-  final Animation<double> animation; final bool dark;
-  NorthDotWavePainter({required this.animation,this.dark=false}):super(repaint:animation);
-  @override void paint(Canvas canvas,Size size){
-    if(size.width<=0||size.height<=0)return;
-    final color=dark?const Color(0xFFF07865):const Color(0xFFD96F61);
-    final paint=Paint()..color=color.withOpacity(dark ? .92 : .86);
-    const columns=104, rows=8; final dx=size.width/(columns-1),dy=size.height/(rows+1);
-    for(var i=0;i<columns;i++){
-      final wave=(math.sin(i*.22+0.3)*.28+math.sin(i*.071+1.7)*.24+math.cos(i*.49)*.12).abs();
-      final spike=(i>columns*.36&&i<columns*.43)? .34:0.0;
-      final height=(1.1+wave*4.8+spike*4).clamp(1.0,rows.toDouble());
-      for(var j=0;j<rows;j++){
-        if(j<height){final x=i*dx;final y=size.height-(j+1)*dy;
-          canvas.drawCircle(Offset(x,y),j==0?1.55:1.35,paint);
+  /// Shared reference-style dot-matrix renderer used by the main study surface
+  /// and both companion strips. `phaseOffset` and `variant` let each instance
+  /// have a related, but not duplicated, silhouette.
+  final Animation<double> animation;
+  final bool dark;
+  final double phaseOffset;
+  final double amplitudeScale;
+  final int variant;
+
+  NorthDotWavePainter({
+    required this.animation,
+    this.dark = false,
+    this.phaseOffset = 0,
+    this.amplitudeScale = 1,
+    this.variant = 0,
+  }) : super(repaint: animation);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.width <= 0 || size.height <= 0) return;
+
+    final color = dark ? softMetallicGold : champagneRoseGold;
+    final phase = animation.value * math.pi * 2;
+    final compact = size.height < 25;
+    final rows = (size.height / (compact ? 3.3 : 4.35))
+        .floor()
+        .clamp(compact ? 4 : 8, compact ? 6 : 13)
+        .toInt();
+    final horizontalStep = compact ? 3.65 : 4.65;
+    final columns = (size.width / horizontalStep).floor().clamp(12, 260).toInt();
+    final dx = size.width / (columns - 1);
+    final dy = size.height / (rows + .35);
+    final dotRadius = compact ? .82 : 1.12;
+    final baseRows = compact ? 2.0 : 3.0;
+    final opacity = dark ? .94 : .88;
+
+    // Uneven Gaussian clusters create the broken, organic peak silhouette in
+    // the supplied reference. The fixed profile is deterministic at rest.
+    final peakPositions = variant == 1
+        ? const [.08, .27, .48, .69, .91]
+        : const [.055, .19, .335, .49, .645, .805, .94];
+    final peakHeights = variant == 1
+        ? const [.55, .88, .63, .96, .58]
+        : const [.62, .92, .70, 1.0, .68, .87, .58];
+    final peakWidths = variant == 1
+        ? const [.055, .075, .065, .082, .055]
+        : const [.042, .058, .052, .067, .052, .061, .043];
+
+    final dots = Paint()..color = color.withOpacity(opacity);
+    for (var column = 0; column < columns; column++) {
+      final xNorm = column / (columns - 1);
+      var envelope = 0.0;
+      for (var peak = 0; peak < peakPositions.length; peak++) {
+        final distance = (xNorm - peakPositions[peak]) / peakWidths[peak];
+        envelope += peakHeights[peak] * math.exp(-.5 * distance * distance);
+      }
+
+      // A quiet rolling modulation and deterministic fine-grain variation
+      // keep the peaks from reading as perfectly smooth computer curves.
+      final texture = .075 * math.sin(column * .73 + phaseOffset) +
+          .045 * math.sin(column * .217 + 1.8 + phaseOffset);
+      final motion = .035 * math.sin(xNorm * math.pi * 5 - phase + phaseOffset);
+      final broadRhythm = .10 + .075 * (math.sin(xNorm * math.pi * 2.1 + .8) + 1);
+      final normalizedHeight = (baseRows +
+              (envelope + texture + motion + broadRhythm) *
+                  (rows - baseRows) * amplitudeScale)
+          .clamp(baseRows, rows.toDouble())
+          .toDouble();
+      final columnHeight = normalizedHeight.floor();
+      final fractionalTop = normalizedHeight - columnHeight;
+
+      for (var row = 0; row < rows; row++) {
+        final fromBottom = row + 1;
+        if (fromBottom > columnHeight + (fractionalTop > .55 ? 1 : 0)) {
+          continue;
         }
+
+        // The bottom three rows stay dense and continuous; upper rows become
+        // slightly porous, like the individual dots in the reference image.
+        final upperRow = fromBottom > (compact ? 2 : 3);
+        final grain = math.sin(column * 12.9898 + fromBottom * 78.233 + variant * 19.17);
+        if (upperRow && grain > .91 + (fromBottom * .003)) continue;
+
+        final y = size.height - fromBottom * dy;
+        final rowOpacity = upperRow ? opacity * (1 - (fromBottom / rows) * .12) : opacity;
+        dots.color = color.withOpacity(rowOpacity);
+        canvas.drawCircle(Offset(column * dx, y), dotRadius, dots);
       }
     }
-    final baseline=Paint()..color=color.withOpacity(.28)..strokeWidth=.7;
-    canvas.drawLine(Offset(0,size.height-.5),Offset(size.width,size.height-.5),baseline);
+
+    // A fine baseline anchors the lowest row without turning the graphic into
+    // a line chart. It remains visible through the small gaps between dots.
+    final baseline = Paint()
+      ..color = color.withOpacity(dark ? .34 : .27)
+      ..strokeWidth = .65;
+    final baselineY = size.height - dy * .42;
+    canvas.drawLine(Offset(0, baselineY), Offset(size.width, baselineY), baseline);
   }
-  @override bool shouldRepaint(covariant NorthDotWavePainter old)=>old.animation!=animation||old.dark!=dark;
+
+  @override
+  bool shouldRepaint(covariant NorthDotWavePainter old) =>
+      old.animation != animation ||
+      old.dark != dark ||
+      old.phaseOffset != phaseOffset ||
+      old.amplitudeScale != amplitudeScale ||
+      old.variant != variant;
 }
 
 class _TopBar extends StatefulWidget {
@@ -801,7 +2137,7 @@ class _TopBarState extends State<_TopBar> with SingleTickerProviderStateMixin {
         decoration:BoxDecoration(color:white,borderRadius:BorderRadius.circular(20),
           boxShadow:[BoxShadow(color:ink.withOpacity(.025),blurRadius:12,offset:const Offset(0,3))],
           border:Border.all(color:const Color(0xFFECECE9))),
-        child:const Row(children:[Icon(Icons.search_rounded,size:16,color:grey),
+        child:const Row(children:[Icon(WayNorthIcons.magnifyingGlass,size:16,color:grey),
           SizedBox(width:9),Expanded(child:Text('Search Scripture',style:TextStyle(fontSize:10,color:grey)))])))),
     if (widget.desktop) const SizedBox(width:12),
     _PremiumTopButton(tooltip:'Notifications', onTap:(){_bell.forward(from:0);widget.onNotifications();},
@@ -810,17 +2146,17 @@ class _TopBarState extends State<_TopBar> with SingleTickerProviderStateMixin {
         final angle=math.sin(t*math.pi*6)*(1-t)*.23;
         return Transform.rotate(angle:angle,child:Transform.translate(
           offset:Offset(math.sin(t*math.pi*12)*(1-t)*1.8,0),child:child));
-      },child:const Icon(Icons.notifications_active_rounded,size:17,color:ink))),
+      },child:const Icon(WayNorthIcons.bellRinging,size:17,color:ink))),
     const SizedBox(width:8),
     _PremiumTopButton(tooltip:'WAY/NORTH menu',onTap:widget.onMenu,
-      child:const Icon(Icons.more_horiz_rounded,size:19,color:ink)),
+      child:const Icon(WayNorthIcons.dotsThree,size:19,color:ink)),
     const SizedBox(width:8),
     Tooltip(message:'Your profile',child:InkWell(onTap:widget.onProfile,
       borderRadius:BorderRadius.circular(22),child:Container(width:34,height:34,
         decoration:BoxDecoration(shape:BoxShape.circle,color:white,
           border:Border.all(color:const Color(0xFFE5E3DF),width:1),
           boxShadow:[BoxShadow(color:ink.withOpacity(.07),blurRadius:12,offset:const Offset(0,3))]),
-        child:const Center(child:Icon(Icons.account_circle_rounded,size:25,color:ink))))),
+        child:const Center(child:Icon(WayNorthIcons.userCircle,size:25,color:ink))))),
   ]);
 }
 
@@ -837,7 +2173,7 @@ class _PremiumTopButtonState extends State<_PremiumTopButton> {
       child:Material(color:Colors.transparent,child:InkWell(onTap:widget.onTap,
         customBorder:const CircleBorder(),child:AnimatedContainer(duration:const Duration(milliseconds:180),
           width:34,height:34,decoration:BoxDecoration(shape:BoxShape.circle,
-            color:_hover?coralSoft:white,border:Border.all(color:_hover?coral.withOpacity(.25):const Color(0xFFECECE9)),
+            color:_hover?champagneRoseGoldTint:white,border:Border.all(color:_hover?champagneRoseGold.withOpacity(.25):const Color(0xFFECECE9)),
             boxShadow:[BoxShadow(color:ink.withOpacity(_hover ? .07 : .035),blurRadius:12,offset:const Offset(0,3))]),
           child:Center(child:widget.child))))));
 }
@@ -890,47 +2226,47 @@ class _ScriptureSearchLayerState extends State<_ScriptureSearchLayer> {
         boxShadow:[BoxShadow(color:ink.withOpacity(.2),blurRadius:55,offset:const Offset(0,24))]),
         child:Column(mainAxisSize:MainAxisSize.min,children:[
           Padding(padding:const EdgeInsets.fromLTRB(24,22,18,16),child:Row(children:[
-            Container(width:42,height:42,decoration:BoxDecoration(color:coralSoft,borderRadius:BorderRadius.circular(14)),
-              child:const Icon(Icons.menu_book_rounded,color:coral,size:21)),
+            Container(width:42,height:42,decoration:BoxDecoration(color:champagneRoseGoldTint,borderRadius:BorderRadius.circular(14)),
+              child:const Icon(WayNorthIcons.bookOpen,color:champagneRoseGold,size:21)),
             const SizedBox(width:13),const Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
               Text('EXPLORE THE WORD',style:TextStyle(fontSize:9,letterSpacing:1.7,fontWeight:FontWeight.w800,color:grey)),
               SizedBox(height:3),Text('Search Scripture',style:TextStyle(fontSize:22,fontWeight:FontWeight.w800,color:ink,letterSpacing:-.5)),
-            ])),IconButton(tooltip:'Close',onPressed:()=>Navigator.pop(context),icon:const Icon(Icons.close_rounded,color:grey)),
+            ])),IconButton(tooltip:'Close',onPressed:()=>Navigator.pop(context),icon:const Icon(WayNorthIcons.x,color:grey)),
           ])),
           Padding(padding:const EdgeInsets.symmetric(horizontal:24),child:Container(height:54,
             decoration:BoxDecoration(color:white,borderRadius:BorderRadius.circular(16),
-              border:Border.all(color:_focus.hasFocus?coral.withOpacity(.55):const Color(0xFFE8E7E3)),
+              border:Border.all(color:_focus.hasFocus?champagneRoseGold.withOpacity(.55):const Color(0xFFE8E7E3)),
               boxShadow:[BoxShadow(color:ink.withOpacity(.025),blurRadius:12,offset:const Offset(0,3))]),
-            child:Row(children:[const SizedBox(width:16),const Icon(Icons.search_rounded,color:coral,size:20),
+            child:Row(children:[const SizedBox(width:16),const Icon(WayNorthIcons.magnifyingGlass,color:champagneRoseGold,size:20),
               const SizedBox(width:11),Expanded(child:TextField(controller:_controller,focusNode:_focus,
                 onChanged:(v)=>setState(()=>_query=v),onSubmitted:_submitSearch,
                 textInputAction:TextInputAction.search,style:const TextStyle(fontSize:14,color:ink),
                 decoration:const InputDecoration(border:InputBorder.none,hintText:'Try “love”, “courage”, “peace” or John 3:16',hintStyle:TextStyle(fontSize:12,color:Color(0xFFAAA9A4))))),
-              if(_query.isNotEmpty)IconButton(onPressed:(){_controller.clear();setState(()=>_query='');_focus.requestFocus();},icon:const Icon(Icons.close_rounded,size:17,color:grey)),
+              if(_query.isNotEmpty)IconButton(onPressed:(){_controller.clear();setState(()=>_query='');_focus.requestFocus();},icon:const Icon(WayNorthIcons.x,size:17,color:grey)),
             ]))),
           const SizedBox(height:18),
           Expanded(child:_query.trim().isEmpty?Padding(padding:const EdgeInsets.fromLTRB(24,0,24,20),
             child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
               const Text('A PLACE TO BEGIN',style:TextStyle(fontSize:9,letterSpacing:1.4,fontWeight:FontWeight.w800,color:grey)),
               const SizedBox(height:12),Wrap(spacing:8,runSpacing:8,children:[
-                _SearchSuggestion('Love',Icons.favorite_outline_rounded,_setQuery),
-                _SearchSuggestion('Faith',Icons.auto_awesome_rounded,_setQuery),
-                _SearchSuggestion('Courage',Icons.shield_outlined,_setQuery),
-                _SearchSuggestion('Peace',Icons.spa_outlined,_setQuery),
-                _SearchSuggestion('Wisdom',Icons.lightbulb_outline_rounded,_setQuery),
-                _SearchSuggestion('John 3:16',Icons.bookmark_outline_rounded,_setQuery),
+                _SearchSuggestion('Love',WayNorthIcons.heart,_setQuery),
+                _SearchSuggestion('Faith',WayNorthIcons.sparkle,_setQuery),
+                _SearchSuggestion('Courage',WayNorthIcons.shield,_setQuery),
+                _SearchSuggestion('Peace',WayNorthIcons.plant,_setQuery),
+                _SearchSuggestion('Wisdom',WayNorthIcons.lightbulb,_setQuery),
+                _SearchSuggestion('John 3:16',WayNorthIcons.bookmarkSimple,_setQuery),
               ]),
               if (_history.isNotEmpty) ...[
                 const SizedBox(height:18),
                 const Text('RECENT SEARCHES',style:TextStyle(fontSize:9,letterSpacing:1.3,fontWeight:FontWeight.w800,color:grey)),
                 const SizedBox(height:8),
-                Wrap(spacing:7,runSpacing:7,children:_history.take(5).map((term)=>ActionChip(avatar:const Icon(Icons.history_rounded,size:13,color:grey),label:Text(term,style:const TextStyle(fontSize:10)),onPressed:()=>_setQuery(term),backgroundColor:white)).toList()),
+                Wrap(spacing:7,runSpacing:7,children:_history.take(5).map((term)=>ActionChip(avatar:const Icon(WayNorthIcons.clockCounterClockwise,size:13,color:grey),label:Text(term,style:const TextStyle(fontSize:10)),onPressed:()=>_setQuery(term),backgroundColor:white)).toList()),
               ],
               const SizedBox(height:23),
               Container(width:double.infinity,padding:const EdgeInsets.all(17),decoration:BoxDecoration(
                 color:const Color(0xFFF1F0ED),borderRadius:BorderRadius.circular(18)),
                 child:const Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                  Icon(Icons.tips_and_updates_outlined,color:coral,size:18),SizedBox(width:11),
+                  Icon(WayNorthIcons.lightbulb,color:champagneRoseGold,size:18),SizedBox(width:11),
                   Expanded(child:Text('Search by a Bible reference, a word, a phrase or a theme. Try a question such as “What does Scripture say about forgiveness?”',style:TextStyle(fontSize:11,height:1.5,color:grey))),
                 ])),const Spacer(),
                 const Text('SUGGESTED PASSAGES',style:TextStyle(fontSize:9,letterSpacing:1.3,fontWeight:FontWeight.w800,color:grey)),
@@ -938,16 +2274,16 @@ class _ScriptureSearchLayerState extends State<_ScriptureSearchLayer> {
                 _PassageResult(ref:'Philippians 4:13',text:'I can do all things through Christ which strengtheneth me.',onTap:()=>_openResult('Philippians 4:13')),
               ])):
             _results.isEmpty?Center(child:Padding(padding:const EdgeInsets.all(28),child:Column(mainAxisSize:MainAxisSize.min,children:[
-              const Icon(Icons.manage_search_rounded,size:38,color:Color(0xFFB8B5AF)),const SizedBox(height:12),
+              const Icon(WayNorthIcons.magnifyingGlassPlus,size:38,color:Color(0xFFB8B5AF)),const SizedBox(height:12),
               Text('No matches in the quick index for “$_query”.',textAlign:TextAlign.center,style:const TextStyle(fontSize:14,fontWeight:FontWeight.w700,color:ink)),
               const SizedBox(height:6),const Text('Try a shorter keyword or enter a passage reference.',textAlign:TextAlign.center,style:TextStyle(fontSize:11,color:grey)),
             ]))):ListView.separated(padding:const EdgeInsets.fromLTRB(24,0,24,18),
               itemCount:_results.length,itemBuilder:(context,i)=>_PassageResult(ref:_results[i].ref,text:_results[i].text,onTap:()=>_openResult(_results[i].ref)),
               separatorBuilder:(_,__)=>const SizedBox(height:8))),
           Padding(padding:const EdgeInsets.fromLTRB(24,0,24,18),child:Row(children:[
-            const Icon(Icons.info_outline_rounded,size:13,color:grey),const SizedBox(width:6),
+            const Icon(WayNorthIcons.info,size:13,color:grey),const SizedBox(width:6),
             const Expanded(child:Text('Quick index · KJV sample passages',style:TextStyle(fontSize:9,color:grey))),
-            TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Close',style:TextStyle(color:coral))),
+            TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Close',style:TextStyle(color:champagneRoseGold))),
           ])),
         ]),
       ),
@@ -964,7 +2300,7 @@ class _ScriptureSearchLayerState extends State<_ScriptureSearchLayer> {
 class _SearchSuggestion extends StatelessWidget {
   final String label;final IconData icon;final ValueChanged<String> onTap;
   const _SearchSuggestion(this.label,this.icon,this.onTap);
-  @override Widget build(BuildContext context)=>ActionChip(avatar:Icon(icon,size:14,color:coral),
+  @override Widget build(BuildContext context)=>ActionChip(avatar:Icon(icon,size:14,color:champagneRoseGold),
     label:Text(label,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w600,color:ink)),
     backgroundColor:white,side:const BorderSide(color:Color(0xFFEAE8E4)),
     onPressed:()=>onTap(label));
@@ -975,17 +2311,28 @@ class _PassageResult extends StatelessWidget {
   @override Widget build(BuildContext context)=>Material(color:Colors.transparent,child:InkWell(onTap:onTap,borderRadius:BorderRadius.circular(15),child:Container(padding:const EdgeInsets.all(13),
     decoration:BoxDecoration(color:white,borderRadius:BorderRadius.circular(15),border:Border.all(color:const Color(0xFFECEBE7))),
     child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      Container(width:29,height:29,decoration:BoxDecoration(color:coralSoft,borderRadius:BorderRadius.circular(9)),
-        child:const Icon(Icons.menu_book_rounded,size:14,color:coral)),const SizedBox(width:10),
+      Container(width:29,height:29,decoration:BoxDecoration(color:champagneRoseGoldTint,borderRadius:BorderRadius.circular(9)),
+        child:const Icon(WayNorthIcons.bookOpen,size:14,color:champagneRoseGold)),const SizedBox(width:10),
       Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text(ref,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w800,color:ink)),
         const SizedBox(height:4),Text(text,style:const TextStyle(fontSize:10,height:1.4,color:grey)),
-      ])),const Icon(Icons.arrow_outward_rounded,size:14,color:grey),
+      ])),const Icon(WayNorthIcons.arrowUpRight,size:14,color:grey),
     ]))));
 }
 
 class _WayNorthCommandMenu extends StatelessWidget {
   final ValueChanged<String> onSelect;const _WayNorthCommandMenu({required this.onSelect});
+  Widget _entry(int order, {required IconData icon, required String title,
+    required String subtitle, required VoidCallback onTap}) {
+    final entry = _MenuEntry(icon: icon, title: title, subtitle: subtitle, onTap: onTap);
+    if (MediaQuery.sizeOf(context).width < 850) return entry;
+    return WayNorthDesktopReveal(
+      delay: Duration(milliseconds: 35 * order),
+      duration: WayNorthMotion.surface,
+      offset: const Offset(0, .012),
+      child: entry,
+    );
+  }
   @override Widget build(BuildContext context)=>Dialog(backgroundColor:Colors.transparent,
     elevation:0,insetPadding:const EdgeInsets.symmetric(horizontal:22,vertical:24),
     child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:390),child:Container(
@@ -995,27 +2342,27 @@ class _WayNorthCommandMenu extends StatelessWidget {
       child:Column(mainAxisSize:MainAxisSize.min,children:[
         Padding(padding:const EdgeInsets.fromLTRB(7,2,5,13),child:Row(children:[
           Container(width:38,height:38,decoration:BoxDecoration(color:ink,borderRadius:BorderRadius.circular(13)),
-            child:const Icon(Icons.explore_rounded,color:white,size:19)),const SizedBox(width:11),
+            child:const Icon(WayNorthIcons.compass,color:white,size:19)),const SizedBox(width:11),
           const Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text('YOUR WAY/NORTH',style:TextStyle(fontSize:9,letterSpacing:1.5,fontWeight:FontWeight.w800,color:grey)),
             SizedBox(height:3),Text('A little more to explore',style:TextStyle(fontSize:16,fontWeight:FontWeight.w800,color:ink)),
-          ])),IconButton(onPressed:()=>Navigator.pop(context),icon:const Icon(Icons.close_rounded,color:grey)),
+          ])),IconButton(onPressed:()=>Navigator.pop(context),icon:const Icon(WayNorthIcons.x,color:grey)),
         ])),
-        _MenuEntry(icon:Icons.auto_stories_rounded,title:'Reading rhythm',subtitle:'Your progress, streak and next chapter',onTap:()=>onSelect('Reading rhythm')),
-        _MenuEntry(icon:Icons.bookmarks_rounded,title:'Saved passages',subtitle:'Return to words worth keeping',onTap:()=>onSelect('Saved passages')),
-        _MenuEntry(icon:Icons.favorite_rounded,title:'Your companion',subtitle:'Choose who walks alongside you',onTap:()=>onSelect('Choose your companion')),
-        _MenuEntry(icon:Icons.palette_rounded,title:'Appearance & ambience',subtitle:'Make your study space feel like yours',onTap:()=>onSelect('Appearance & ambience')),
-        _MenuEntry(icon:Icons.search_rounded,title:'Search Scripture',subtitle:'Find a passage, word or theme',onTap:()=>onSelect('Search Scripture')),
-        _MenuEntry(icon:Icons.timeline_rounded,title:'Biblical timeline',subtitle:'Follow the story across generations',onTap:()=>onSelect('Biblical Timeline')),
-        _MenuEntry(icon:Icons.public_rounded,title:'Scripture explorer',subtitle:'Places, journeys and geography',onTap:()=>onSelect('Scripture Explorer')),
-        _MenuEntry(icon:Icons.insights_rounded,title:'Reading insights',subtitle:'See your rhythm and progress',onTap:()=>onSelect('Reading Insights')),
-        _MenuEntry(icon:Icons.auto_awesome_rounded,title:'Daily Scripture',subtitle:'A verse and reflection for today',onTap:()=>onSelect('Daily Scripture')),
-        _MenuEntry(icon:Icons.bolt_rounded,title:'Quick actions',subtitle:'Shortcuts to your everyday tools',onTap:()=>onSelect('Quick Actions')),
+        _entry(0, icon:WayNorthIcons.bookOpenText,title:'Reading rhythm',subtitle:'Your progress, streak and next chapter',onTap:()=>onSelect('Reading rhythm')),
+        _entry(1, icon:WayNorthIcons.bookmarks,title:'Saved passages',subtitle:'Return to words worth keeping',onTap:()=>onSelect('Saved passages')),
+        _entry(2, icon:WayNorthIcons.heart,title:'Your companion',subtitle:'Choose who walks alongside you',onTap:()=>onSelect('Choose your companion')),
+        _entry(3, icon:WayNorthIcons.palette,title:'Appearance & ambience',subtitle:'Make your study space feel like yours',onTap:()=>onSelect('Appearance & ambience')),
+        _entry(4, icon:WayNorthIcons.magnifyingGlass,title:'Search Scripture',subtitle:'Find a passage, word or theme',onTap:()=>onSelect('Search Scripture')),
+        _entry(5, icon:WayNorthIcons.chartLine,title:'Biblical timeline',subtitle:'Follow the story across generations',onTap:()=>onSelect('Biblical Timeline')),
+        _entry(6, icon:WayNorthIcons.globe,title:'Scripture explorer',subtitle:'Places, journeys and geography',onTap:()=>onSelect('Scripture Explorer')),
+        _entry(7, icon:WayNorthIcons.chartLineUp,title:'Reading insights',subtitle:'See your rhythm and progress',onTap:()=>onSelect('Reading Insights')),
+        _entry(8, icon:WayNorthIcons.sparkle,title:'Daily Scripture',subtitle:'A verse and reflection for today',onTap:()=>onSelect('Daily Scripture')),
+        _entry(9, icon:WayNorthIcons.lightning,title:'Quick actions',subtitle:'Shortcuts to your everyday tools',onTap:()=>onSelect('Quick Actions')),
         const SizedBox(height:9),Container(height:1,color:const Color(0xFFECEAE6)),
         Padding(padding:const EdgeInsets.fromLTRB(7,10,7,1),child:Row(children:[
-          const Icon(Icons.lightbulb_outline_rounded,size:14,color:coral),const SizedBox(width:7),
+          const Icon(WayNorthIcons.lightbulb,size:14,color:champagneRoseGold),const SizedBox(width:7),
           const Expanded(child:Text('Keep exploring. There is always more in the Word.',style:TextStyle(fontSize:9,color:grey))),
-          TextButton(onPressed:()=>onSelect('Help & guidance'),child:const Text('Help',style:TextStyle(fontSize:10,color:coral))),
+          TextButton(onPressed:()=>onSelect('Help & guidance'),child:const Text('Help',style:TextStyle(fontSize:10,color:champagneRoseGold))),
         ])),
       ]),
     )));
@@ -1029,13 +2376,13 @@ class _MenuEntryState extends State<_MenuEntry>{bool hover=false;
   @override Widget build(BuildContext context)=>MouseRegion(cursor:SystemMouseCursors.click,
     onEnter:(_)=>setState(()=>hover=true),onExit:(_)=>setState(()=>hover=false),
     child:AnimatedContainer(duration:const Duration(milliseconds:160),margin:const EdgeInsets.symmetric(vertical:3),
-      decoration:BoxDecoration(color:hover?coralSoft:Colors.transparent,borderRadius:BorderRadius.circular(14)),
+      decoration:BoxDecoration(color:hover?champagneRoseGoldTint:Colors.transparent,borderRadius:BorderRadius.circular(14)),
       child:Material(color:Colors.transparent,borderRadius:BorderRadius.circular(14),child:ListTile(dense:true,contentPadding:const EdgeInsets.symmetric(horizontal:9,vertical:1),
         leading:Container(width:35,height:35,decoration:BoxDecoration(color:hover?white:const Color(0xFFF0EFEC),borderRadius:BorderRadius.circular(11)),
-          child:Icon(widget.icon,size:17,color:hover?coral:ink)),
+          child:Icon(widget.icon,size:17,color:hover?champagneRoseGold:ink)),
         title:Text(widget.title,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w800,color:ink)),
         subtitle:Text(widget.subtitle,style:const TextStyle(fontSize:9,color:grey)),
-        trailing:const Icon(Icons.chevron_right_rounded,size:17,color:grey),onTap:widget.onTap))));
+        trailing:const Icon(WayNorthIcons.caretRight,size:17,color:grey),onTap:widget.onTap))));
 }
 
 class _WeekStrip extends StatelessWidget {
@@ -1104,7 +2451,7 @@ class _DailyReadingCard extends StatelessWidget {
         fontWeight:FontWeight.w700,color:ink)),Spacer(),
         Text('—',style:TextStyle(fontSize:12,color:grey))]),
       const SizedBox(height:7),
-      const Row(children:[Icon(Icons.circle,size:7,color:green),
+      const Row(children:[Icon(WayNorthIcons.circle,size:7,color:green),
         SizedBox(width:5),Expanded(child:Text('Ready when you are',
           maxLines:1,overflow:TextOverflow.ellipsis,
           style:TextStyle(fontSize:10,color:grey)))]),
@@ -1141,10 +2488,10 @@ class _DailyCharacterCard extends StatelessWidget {
               style:const TextStyle(fontSize:10,color:grey)),
             const SizedBox(height:4),
             const Text('Change  ↗',style:TextStyle(fontSize:10,
-              color:coral,fontWeight:FontWeight.w700)),
+              color:champagneRoseGold,fontWeight:FontWeight.w700)),
           ])),
         if(character!=null)Expanded(child:Image.asset('$avatarRoot${character!.path}',
-          fit:BoxFit.contain,errorBuilder:(_,__,___)=>const Icon(Icons.person,color:grey))),
+          fit:BoxFit.contain,errorBuilder:(_,__,___)=>const Icon(WayNorthIcons.user,color:grey))),
       ])),
     ])));
 }
@@ -1167,7 +2514,7 @@ class _MobileBottomCard extends StatelessWidget {
             Text(character?.ageLine??'Explore the biblical character collection',
               maxLines:2,style:const TextStyle(fontSize:10,color:grey)),
           ])),
-        const Icon(Icons.arrow_forward_rounded,color:coral,size:21),
+        const Icon(WayNorthIcons.arrowRight,color:champagneRoseGold,size:21),
       ]),
     ));
 }
@@ -1216,7 +2563,8 @@ class _DesktopCharacterPanel extends StatelessWidget {
               Text(character?.role ?? 'The first man', style: const TextStyle(fontSize: 10, color: grey)),
             ])),
           Positioned(right: 8, top: 10, child: IconButton(
-            onPressed: onChoose, icon: const Icon(Icons.favorite_border, size: 19, color: ink))),
+            tooltip: 'Choose this companion',
+            onPressed: onChoose, icon: const Icon(WayNorthIcons.heart, size: 19, color: ink))),
           Positioned(right: -8, top: 54, bottom: 136, width: 440,
             child: AnimatedBuilder(animation: Listenable.merge([portrait, interaction]),
               builder: (context, child) {
@@ -1239,7 +2587,7 @@ class _DesktopCharacterPanel extends StatelessWidget {
                   onTap: () { interaction.forward(from: 0); onChoose(); },
                   child: Image.asset('$avatarRoot${character!.path}',
                     fit: BoxFit.contain, alignment: Alignment.bottomCenter,
-                    errorBuilder: (_, __, ___) => const Icon(Icons.person, size: 160, color: grey)),
+                    errorBuilder: (_, __, ___) => const Icon(WayNorthIcons.user, size: 160, color: grey)),
                 ),
               ),
             )),
@@ -1256,18 +2604,18 @@ class _DesktopCharacterPanel extends StatelessWidget {
               const SizedBox(height: 9),
               Row(children: [
                 Expanded(child: _InfoTile(label: 'STORY', value: character?.name ?? 'Adam',
-                  icon: Icons.auto_stories_outlined)),
+                  icon: WayNorthIcons.bookOpenText)),
                 const SizedBox(width: 9),
                 Expanded(child: _InfoTile(label: 'REFERENCE', value: _referenceFor(character),
-                  icon: Icons.menu_book_outlined)),
+                  icon: WayNorthIcons.bookOpen)),
               ]),
               const SizedBox(height: 8),
               SizedBox(height: 54, child: CustomPaint(
                 painter: MiniLinePainter(animation), child: const SizedBox.expand())),
               Align(alignment: Alignment.centerRight, child: TextButton.icon(
-                onPressed: onChoose, icon: const Icon(Icons.swap_horiz, size: 15),
+                onPressed: onChoose, icon: const Icon(WayNorthIcons.arrowsLeftRight, size: 15),
                 label: const Text('Change character', style: TextStyle(fontSize: 10)),
-                style: TextButton.styleFrom(foregroundColor: coral))),
+                style: TextButton.styleFrom(foregroundColor: champagneRoseGold))),
             ])),
         ]),
       ),
@@ -1347,7 +2695,7 @@ class _StudyPulseCard extends StatelessWidget {
       Row(children:[
         const Text('TODAY’S STUDY',style:TextStyle(fontSize:9,
           letterSpacing:1.5,fontWeight:FontWeight.w700,color:grey)),
-        const Spacer(),_smallCircle(Icons.more_horiz),
+        const Spacer(),_smallCircle(WayNorthIcons.dotsThree),
       ]),
       const SizedBox(height:10),
       Row(children:[
@@ -1361,7 +2709,7 @@ class _StudyPulseCard extends StatelessWidget {
       ]),
       const Spacer(),
       Row(children:const [
-        Icon(Icons.circle,size:6,color:coral),SizedBox(width:5),
+        Icon(WayNorthIcons.circle,size:6,color:champagneRoseGold),SizedBox(width:5),
         Text('Your reading pathway',style:TextStyle(fontSize:9,color:grey)),
         Spacer(),Text('GENESIS',style:TextStyle(fontSize:8,
           letterSpacing:1,fontWeight:FontWeight.w700,color:grey)),
@@ -1394,23 +2742,45 @@ class _LibraryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ClipRRect(
     borderRadius: BorderRadius.circular(25),
-    child: BackdropFilter(
-      filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+    child: Material(
+      color: Colors.transparent,
       child: Container(
+        key: const ValueKey('creation_glance_gradient_surface'),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            begin: Alignment.topLeft, end: Alignment.bottomRight,
-            colors: [Color(0xFF1B2229), Color(0xFF080B10)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFFE8C8B2),
+              Color(0xFFD8B394),
+              Color(0xFFC6A490),
+            ],
+            stops: [0, .48, 1],
           ),
           borderRadius: BorderRadius.circular(25),
-          border: Border.all(color: Colors.white.withOpacity(.12), width: 1.2),
-          boxShadow: [BoxShadow(color: ink.withOpacity(.055), blurRadius: 24, offset: const Offset(0, 7))],
+          border: Border.all(color: const lightChampagne.withOpacity(.82), width: 1.15),
+          boxShadow: [
+            BoxShadow(color: const warmBronze.withOpacity(.18), blurRadius: 22, offset: const Offset(0, 7)),
+          ],
         ),
         child: LayoutBuilder(builder: (context, box) {
-          final globeSize = math.min(box.maxHeight * 1.18, box.maxWidth * .76);
+          final globeSize = math.min(box.maxHeight * 1.16, box.maxWidth * .76);
           return Stack(clipBehavior: Clip.hardEdge, children: [
+            // A soft highlight keeps the accent surface dimensional without
+            // returning to the heavy black treatment of the previous card.
+            Positioned.fill(
+              child: IgnorePointer(child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: const Alignment(.72, -.72),
+                    radius: 1.12,
+                    colors: [Colors.white.withOpacity(.20), Colors.white.withOpacity(0)],
+                  ),
+                ),
+              )),
+            ),
             Positioned(
-              right: -globeSize * .08,
+              right: -globeSize * .075,
               top: (box.maxHeight - globeSize) / 2,
               width: globeSize,
               height: globeSize,
@@ -1420,9 +2790,9 @@ class _LibraryCard extends StatelessWidget {
                   final tap = math.sin(interaction.value * math.pi);
                   final drift = math.sin(animation.value * math.pi * 2);
                   return Transform.translate(
-                    offset: Offset(0, drift * 2.5 - tap * 7),
+                    offset: Offset(-tap * 5, drift * 1.8 - tap * 5),
                     child: Transform.scale(
-                      scale: 1 + tap * .035 + drift * .004,
+                      scale: 1 + tap * .025 + drift * .0025,
                       child: child,
                     ),
                   );
@@ -1430,10 +2800,12 @@ class _LibraryCard extends StatelessWidget {
                 child: MouseRegion(
                   cursor: SystemMouseCursors.click,
                   child: GestureDetector(
+                    key: const ValueKey('creation_globe_interaction'),
                     behavior: HitTestBehavior.opaque,
                     onTap: () { interaction.forward(from: 0); onExplore(); },
                     child: Image.asset(
-                      'assets/images/earth_globe_reference.png',
+                      'assets/images/earth_globe_accent_cutout.png',
+                      key: const ValueKey('creation_globe_image'),
                       fit: BoxFit.contain,
                       filterQuality: FilterQuality.high,
                       errorBuilder: (_, __, ___) => const SizedBox(),
@@ -1442,19 +2814,23 @@ class _LibraryCard extends StatelessWidget {
                 ),
               ),
             ),
+            // Localized warm shade behind the copy; the right side stays clear
+            // so the globe remains the dominant visual on that half of the card.
             Positioned.fill(
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                      colors: [const Color(0xFF10161D).withOpacity(.98), const Color(0xFF10161D).withOpacity(.84), Colors.transparent],
-                      stops: const [0, .40, .82],
-                    ),
+              child: IgnorePointer(child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [
+                      warmBronze.withOpacity(.30),
+                      champagneRoseGold.withOpacity(.22),
+                      Colors.transparent,
+                    ],
+                    stops: const [0, .48, .82],
                   ),
                 ),
-              ),
+              )),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(17, 14, 16, 13),
@@ -1462,25 +2838,38 @@ class _LibraryCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(children: [
-                    const Icon(Icons.public_rounded, size: 14, color: coral),
+                    const Icon(WayNorthIcons.globe, size: 14, color: white),
                     const SizedBox(width: 7),
-                    const Text('CREATION AT A GLANCE', style: TextStyle(fontSize: 8, letterSpacing: 1.35, fontWeight: FontWeight.w800, color: grey)),
-                    const Spacer(),
-                    Material(color:Colors.transparent,child:InkWell(onTap:onExplore,borderRadius:BorderRadius.circular(30),child:Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-                      decoration: BoxDecoration(color: Colors.white.withOpacity(.10), borderRadius: BorderRadius.circular(30), border: Border.all(color: Colors.white.withOpacity(.16))),
-                      child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.explore_outlined, size: 11, color: white),
-                        SizedBox(width: 5),
-                        Text('EXPLORE', style: TextStyle(fontSize: 7, letterSpacing: .8, fontWeight: FontWeight.w800, color: white)),
-                      ]),
-                    ))),
+                    const Expanded(child: Text('CREATION AT A GLANCE', maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 8, letterSpacing: 1.25, fontWeight: FontWeight.w800, color: white))),
+                    const SizedBox(width: 5),
+                    Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: onExplore,
+                        borderRadius: BorderRadius.circular(30),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(.19),
+                            borderRadius: BorderRadius.circular(30),
+                            border: Border.all(color: Colors.white.withOpacity(.42)),
+                          ),
+                          child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                            Icon(WayNorthIcons.compass, size: 11, color: white),
+                            SizedBox(width: 5),
+                            Text('EXPLORE', style: TextStyle(fontSize: 7, letterSpacing: .75, fontWeight: FontWeight.w800, color: white)),
+                          ]),
+                        ),
+                      ),
+                    ),
                   ]),
                   const Spacer(),
                   const Text('The world,', style: TextStyle(fontFamily: 'PlayfairDisplay', fontSize: 22, height: 1, fontWeight: FontWeight.w600, color: white, letterSpacing: -.5)),
                   const Text('beautifully made.', style: TextStyle(fontFamily: 'PlayfairDisplay', fontSize: 22, height: 1.12, fontWeight: FontWeight.w600, color: white, letterSpacing: -.5)),
                   const SizedBox(height: 6),
-                  const SizedBox(width: 225, child: Text('Explore continents, oceans and the remarkable world described throughout Scripture.', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 8, height: 1.35, color: const Color(0xFFC5CBD1)))),
+                  const SizedBox(width: 220, child: Text('Explore continents, oceans and the remarkable world described throughout Scripture.', maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 8, height: 1.35, color: Color(0xFFFFF8F3)))),
                   const SizedBox(height: 9),
                   Row(mainAxisSize: MainAxisSize.min, children: [
                     _globeTag('7 continents'),
@@ -1498,7 +2887,11 @@ class _LibraryCard extends StatelessWidget {
 
   Widget _globeTag(String label) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-    decoration: BoxDecoration(color: Colors.white.withOpacity(.12), borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.white.withOpacity(.16))),
+    decoration: BoxDecoration(
+      color: Colors.white.withOpacity(.20),
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: Colors.white.withOpacity(.40)),
+    ),
     child: Text(label, style: const TextStyle(fontSize: 7, color: white, fontWeight: FontWeight.w700)),
   );
 }
@@ -1615,15 +3008,15 @@ class _BibleVerseCarouselState extends State<_BibleVerseCarousel> {
         IconButton(
           tooltip:'Discover another selection',
           onPressed:_refresh,
-          icon:const Icon(Icons.shuffle_rounded,color:coral,size:20)),
+          icon:const Icon(WayNorthIcons.shuffle,color:champagneRoseGold,size:20)),
         IconButton(
           tooltip:'Previous verse',
           onPressed:()=>_move(-1),
-          icon:const Icon(Icons.arrow_back_rounded,color:ink,size:19)),
+          icon:const Icon(WayNorthIcons.arrowLeft,color:ink,size:19)),
         IconButton(
           tooltip:'Next verse',
           onPressed:()=>_move(1),
-          icon:const Icon(Icons.arrow_forward_rounded,color:ink,size:19)),
+          icon:const Icon(WayNorthIcons.arrowRight,color:ink,size:19)),
       ]),
       const SizedBox(height:9),
       Expanded(child:PageView.builder(
@@ -1665,7 +3058,7 @@ class _BibleVerseCarouselState extends State<_BibleVerseCarousel> {
                       crossAxisAlignment:CrossAxisAlignment.start,
                       children:[
                         Row(children:[
-                          const Icon(Icons.auto_stories_rounded,
+                          const Icon(WayNorthIcons.bookOpenText,
                             color:Colors.white70,size:15),
                           const SizedBox(width:7),
                           Text('KING JAMES VERSION',
@@ -1710,7 +3103,7 @@ class _BibleVerseCarouselState extends State<_BibleVerseCarousel> {
             margin:const EdgeInsets.symmetric(horizontal:2),
             width:active?17:5,height:5,
             decoration:BoxDecoration(
-              color:active?coral:ink.withOpacity(.16),
+              color:active?champagneRoseGold:ink.withOpacity(.16),
               borderRadius:BorderRadius.circular(8)),
           );
         }),
@@ -1826,7 +3219,7 @@ class _ScriptureSlideshowCardState extends State<_ScriptureSlideshowCard> {
                 Image.asset('assets/images/journey_slideshow/${slide.asset}',
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => Container(color: const Color(0xFF343A3D))),
-                // A restrained warm/coral colour wash blends the photography into
+                // A restrained warm champagne colour wash blends the photography into
                 // WAY/NORTH's palette while keeping the original image recognisable.
                 DecoratedBox(decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -1842,7 +3235,7 @@ class _ScriptureSlideshowCardState extends State<_ScriptureSlideshowCard> {
                 DecoratedBox(decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topLeft, end: Alignment.bottomRight,
-                    colors: [coral.withOpacity(.22), Colors.transparent,
+                    colors: [champagneRoseGold.withOpacity(.22), Colors.transparent,
                       const Color(0xFF17212A).withOpacity(.10)],
                   ),
                 )),
@@ -1910,7 +3303,7 @@ class _ScriptureSlideshowCardState extends State<_ScriptureSlideshowCard> {
                               curve: Curves.easeOutCubic,
                               width: active ? 17 : 5, height: 5,
                               decoration: BoxDecoration(
-                                color: active ? coral : white.withOpacity(.62),
+                                color: active ? champagneRoseGold : white.withOpacity(.62),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),
@@ -1918,7 +3311,7 @@ class _ScriptureSlideshowCardState extends State<_ScriptureSlideshowCard> {
                         );
                       }),
                       const Spacer(),
-                      Icon(Icons.arrow_forward_rounded, size: 14,
+                      Icon(WayNorthIcons.arrowRight, size: 14,
                         color: white.withOpacity(.9)),
                     ]),
                   ]),
@@ -1953,7 +3346,7 @@ class _ResumeCard extends StatelessWidget {
       const Text('Creation · The garden · The fall',style:TextStyle(fontSize:9,color:grey)),
       const Spacer(),
       const Text('Open character study  →',style:TextStyle(fontSize:9,
-        color:coral,fontWeight:FontWeight.w700)),
+        color:champagneRoseGold,fontWeight:FontWeight.w700)),
     ]));
 }
 
@@ -1969,11 +3362,11 @@ class _NavigationDeck extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final entries=desktop
-      ? const [(Icons.calendar_month_rounded,'Journey'),
-        (Icons.menu_book_rounded,'Bible'),(Icons.home_rounded,'Home'),
-        (Icons.people_alt_rounded,'People'),(Icons.person_rounded,'Profile')]
-      : const [(Icons.calendar_month_outlined,'Journey'),
-        (Icons.home_rounded,'Home'),(Icons.person_outline_rounded,'Profile')];
+      ? const [(WayNorthIcons.calendarBlank,'Journey'),
+        (WayNorthIcons.bookOpen,'Bible'),(WayNorthIcons.house,'Home'),
+        (WayNorthIcons.usersThree,'People'),(WayNorthIcons.user,'Profile')]
+      : const [(WayNorthIcons.calendarBlank,'Journey'),
+        (WayNorthIcons.house,'Home'),(WayNorthIcons.user,'Profile')];
     if (!desktop) {
       return Container(
         padding:const EdgeInsets.symmetric(horizontal:10,vertical:8),
@@ -1995,10 +3388,10 @@ class _NavigationDeck extends StatelessWidget {
           AnimatedContainer(duration:const Duration(milliseconds:300),curve:Curves.easeOutBack,
             width:active?(desktopItem?43:38):(desktopItem?38:34),
             height:active?(desktopItem?43:38):(desktopItem?38:34),
-            decoration:BoxDecoration(color:active?(desktopItem?ink:coral):Colors.transparent,
+            decoration:BoxDecoration(color:active?(desktopItem?ink:champagneRoseGold):Colors.transparent,
               shape:BoxShape.circle,
               boxShadow:active&&desktopItem?[BoxShadow(color:ink.withOpacity(.18),blurRadius:12,offset:const Offset(0,4))]:[]),
-            child:Icon(icon,size:active?21:19,color:active?white:const Color(0xFF454545))),
+            child:Icon(active ? WayNorthIcons.selected(icon) : icon,size:active?21:19,color:active?white:const Color(0xFF454545))),
           if(desktopItem) ...[
             const SizedBox(height:2),
             Text(active?label:'',style:const TextStyle(fontSize:7,height:1,
@@ -2009,50 +3402,334 @@ class _NavigationDeck extends StatelessWidget {
 
 
 class _CurvedDesktopDock extends StatelessWidget {
-  final List<(IconData,String)> entries; final int selected;
-  final AnimationController roll; final ValueChanged<int> onTap;
-  const _CurvedDesktopDock({required this.entries,required this.selected,required this.roll,required this.onTap});
-  @override Widget build(BuildContext context)=>GestureDetector(
-    behavior:HitTestBehavior.opaque,
-    onHorizontalDragEnd:(d){final v=d.primaryVelocity??0;if(v.abs()>80)onTap((selected+(v<0?1:-1))%entries.length);},
-    child:AnimatedBuilder(animation:roll,builder:(context,child){
-      final lift=math.sin(roll.value*math.pi)*-4;
-      return Transform.translate(offset:Offset(0,lift),child:SizedBox(width:390,height:94,child:Stack(clipBehavior:Clip.none,children:[
-        Positioned.fill(child:CustomPaint(painter:_DockDomePainter())),
-        ...List.generate(entries.length,(i){
-          final positions=[const Offset(34,40),const Offset(105,19),const Offset(176,8),const Offset(247,19),const Offset(318,40)];
-          final itemIndex=(selected+i-2+entries.length)%entries.length;
-          final active=i==2;final pos=positions[i];
-          return AnimatedPositioned(duration:const Duration(milliseconds:420),curve:Curves.easeOutBack,
-            left:pos.dx-(active?23:19),top:pos.dy,width:active?46:38,height:active?46:38,
-            child:MouseRegion(cursor:SystemMouseCursors.click,child:GestureDetector(onTap:()=>onTap(itemIndex),child:AnimatedContainer(
-              duration:const Duration(milliseconds:300),decoration:BoxDecoration(color:active?ink:white,shape:BoxShape.circle,
-                border:Border.all(color:Colors.white.withOpacity(.95),width:1),
-                boxShadow:[BoxShadow(color:ink.withOpacity(active ? .22 : .10),blurRadius:active?16:10,offset:const Offset(0,4))]),
-              child:AnimatedSwitcher(duration:const Duration(milliseconds:260),transitionBuilder:(child,animation)=>ScaleTransition(scale:animation,child:FadeTransition(opacity:animation,child:child)),
-                child:Icon(entries[itemIndex].$1,key:ValueKey(itemIndex),size:active?20:17,color:active?white:const Color(0xFF555452))),
-            ))));
-        }),
-        Positioned(left:0,right:0,bottom:2,child:Center(child:AnimatedSwitcher(duration:const Duration(milliseconds:180),child:Text(entries[selected].$2,key:ValueKey(selected),style:const TextStyle(fontSize:8,fontWeight:FontWeight.w700,color:ink,letterSpacing:.3))))),
-      ])));
-    }));
+  final List<(IconData,String)> entries;
+  final int selected;
+  final AnimationController roll;
+  final ValueChanged<int> onTap;
+
+  const _CurvedDesktopDock({
+    required this.entries,
+    required this.selected,
+    required this.roll,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    key: const ValueKey('desktop_navigation_dome'),
+    behavior: HitTestBehavior.opaque,
+    onHorizontalDragEnd: (details) {
+      final velocity = details.primaryVelocity ?? 0;
+      if (velocity.abs() > 80) {
+        onTap((selected + (velocity < 0 ? 1 : -1)) % entries.length);
+      }
+    },
+    child: AnimatedBuilder(
+      animation: roll,
+      builder: (context, child) {
+        final reducedMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+        final lift = reducedMotion ? 0.0 : math.sin(roll.value * math.pi) * -3.0;
+        return Transform.translate(
+          offset: Offset(0, lift),
+          child: SizedBox(
+            width: 430,
+            height: 116,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // The platform is a real translucent surface: the clipped
+                // backdrop blur sits above a softly elevated, curved shell.
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _DockDomePainter(),
+                    child: ClipPath(
+                      clipper: _DockDomeClipper(),
+                      child: BackdropFilter(
+                        filter: ui.ImageFilter.blur(sigmaX: 13, sigmaY: 13),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.white.withOpacity(.43),
+                                const Color(0xFFF8F7F5).withOpacity(.70),
+                                const Color(0xFFECEAE7).withOpacity(.60),
+                              ],
+                              stops: const [0, .48, 1],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                ...List.generate(entries.length, (slot) {
+                  const centers = <Offset>[
+                    Offset(45, 57),
+                    Offset(130, 34),
+                    Offset(215, 24),
+                    Offset(300, 34),
+                    Offset(385, 57),
+                  ];
+                  final itemIndex = (selected + slot - 2 + entries.length) % entries.length;
+                  final active = slot == 2;
+                  final diameter = active ? 53.0 : 43.0;
+                  final center = centers[slot];
+                  return AnimatedPositioned(
+                    duration: reducedMotion
+                        ? const Duration(milliseconds: 1)
+                        : const Duration(milliseconds: 460),
+                    curve: Curves.easeOutCubic,
+                    left: center.dx - diameter / 2,
+                    top: center.dy - diameter / 2,
+                    width: diameter,
+                    height: diameter,
+                    child: _DesktopDockButton(
+                      key: ValueKey('desktop_dock_button_$itemIndex'),
+                      icon: entries[itemIndex].$1,
+                      label: entries[itemIndex].$2,
+                      selected: active,
+                      onTap: () => onTap(itemIndex),
+                    ),
+                  );
+                }),
+                Positioned(
+                  left: 150,
+                  right: 150,
+                  bottom: 8,
+                  height: 15,
+                  child: IgnorePointer(
+                    child: AnimatedSwitcher(
+                      duration: reducedMotion
+                          ? const Duration(milliseconds: 1)
+                          : const Duration(milliseconds: 220),
+                      switchInCurve: Curves.easeOut,
+                      switchOutCurve: Curves.easeIn,
+                      transitionBuilder: (child, animation) => FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0, .25),
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: child,
+                        ),
+                      ),
+                      child: Text(
+                        entries[selected].$2.toUpperCase(),
+                        key: ValueKey('dock_label_$selected'),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 8,
+                          height: 1,
+                          letterSpacing: 1.15,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF34312F),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
+class _DesktopDockButton extends StatefulWidget {
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _DesktopDockButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  State<_DesktopDockButton> createState() => _DesktopDockButtonState();
+}
+
+class _DesktopDockButtonState extends State<_DesktopDockButton> {
+  bool _hovered = false;
+  bool _pressed = false;
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = widget.selected;
+    final reducedMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final diameter = selected ? 53.0 : 43.0;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: widget.label,
+      child: Tooltip(
+        message: widget.label,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() {
+            _hovered = false;
+            _pressed = false;
+          }),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            canRequestFocus: true,
+            splashColor: Colors.transparent,
+            highlightColor: Colors.transparent,
+            hoverColor: Colors.transparent,
+            onFocusChange: (focused) => setState(() => _focused = focused),
+            onTapDown: (_) => setState(() => _pressed = true),
+            onTapCancel: () => setState(() => _pressed = false),
+            onTapUp: (_) => setState(() => _pressed = false),
+            onTap: widget.onTap,
+            child: AnimatedScale(
+              scale: _pressed ? .93 : (_hovered ? 1.075 : 1),
+              duration: reducedMotion ? const Duration(milliseconds: 1) : const Duration(milliseconds: 150),
+              curve: Curves.easeOutCubic,
+              child: AnimatedContainer(
+                duration: reducedMotion ? const Duration(milliseconds: 1) : const Duration(milliseconds: 230),
+                curve: Curves.easeOutCubic,
+                width: diameter,
+                height: diameter,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: selected
+                      ? deepTaupe
+                      : Colors.white.withOpacity(_hovered ? .98 : .88),
+                  border: Border.all(
+                    color: selected
+                        ? Colors.white.withOpacity(.94)
+                        : (_focused ? champagneRoseGold.withOpacity(.82) : const Color(0xFFFFFFFF).withOpacity(.98)),
+                    width: _focused ? 2.0 : (selected ? 1.5 : 1.2),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF292522).withOpacity(
+                        selected ? .25 : (_hovered ? .17 : .105),
+                      ),
+                      blurRadius: selected ? 19 : (_hovered ? 16 : 11),
+                      spreadRadius: selected ? 1 : 0,
+                      offset: Offset(0, selected ? 6 : (_hovered ? 5 : 3)),
+                    ),
+                    if (selected)
+                      BoxShadow(
+                        color: champagneRoseGold.withOpacity(.13),
+                        blurRadius: 18,
+                        spreadRadius: 2,
+                      ),
+                  ],
+                ),
+                child: Center(
+                  child: AnimatedSwitcher(
+                    duration: reducedMotion ? const Duration(milliseconds: 1) : const Duration(milliseconds: 200),
+                    transitionBuilder: (child, animation) => ScaleTransition(
+                      scale: animation,
+                      child: FadeTransition(opacity: animation, child: child),
+                    ),
+                    child: Icon(
+                      widget.selected ? WayNorthIcons.selected(widget.icon) : widget.icon,
+                      key: ValueKey('${widget.label}_${widget.selected}'),
+                      size: selected ? 22 : 19,
+                      color: selected
+                          ? Colors.white
+                          : const Color(0xFF514D49),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DockDomeClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) => Path()
+    ..moveTo(0, 55)
+    ..quadraticBezierTo(size.width * .5, 1, size.width, 55)
+    ..lineTo(size.width, size.height - 8)
+    ..quadraticBezierTo(size.width * .5, size.height + 5, 0, size.height - 8)
+    ..close();
+
+  @override
+  bool shouldReclip(covariant _DockDomeClipper oldClipper) => false;
 }
 
 class _DockDomePainter extends CustomPainter {
-  @override void paint(Canvas canvas,Size size){
-    final path=Path()..moveTo(0,size.height)..lineTo(0,48)..quadraticBezierTo(size.width*.5,-20,size.width,48)..lineTo(size.width,size.height)..close();
-    canvas.drawShadow(path,Colors.black.withOpacity(.16),18,true);
-    canvas.drawPath(path,Paint()..shader=const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xA8FFFFFF),Color(0x78F3F2F0)]).createShader(Offset.zero&size));
-    canvas.drawPath(path,Paint()..style=PaintingStyle.stroke..strokeWidth=1..color=Colors.white.withOpacity(.95));
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = _DockDomeClipper().getClip(size);
+    canvas.drawShadow(path, const Color(0xFF403832).withOpacity(.22), 19, true);
+
+    final fill = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color(0xDFFFFFFF),
+          Color(0xCFFFFFFF),
+          Color(0xBFEDEAE6),
+        ],
+        stops: [0, .48, 1],
+      ).createShader(Offset.zero & size);
+    canvas.drawPath(path, fill);
+
+    // A narrow upper glint gives the glass dome a readable curved silhouette.
+    final highlight = Path()
+      ..moveTo(2, 55)
+      ..quadraticBezierTo(size.width * .5, 0, size.width - 2, 55);
+    canvas.drawPath(
+      highlight,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.15
+        ..shader = const LinearGradient(
+          colors: [Color(0x00FFFFFF), Color(0xFFFFFFFF), Color(0x00FFFFFF)],
+        ).createShader(Offset.zero & size),
+    );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = Colors.white.withOpacity(.82),
+    );
+
+    // Soft inner shade along the lower rim separates the platform from the page.
+    final lowerRim = Path()
+      ..moveTo(1, size.height - 19)
+      ..quadraticBezierTo(size.width * .5, size.height + 1, size.width - 1, size.height - 19);
+    canvas.drawPath(
+      lowerRim,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = const Color(0xFF8F8982).withOpacity(.16),
+    );
   }
-  @override bool shouldRepaint(covariant _DockDomePainter old)=>false;
+
+  @override
+  bool shouldRepaint(covariant _DockDomePainter oldDelegate) => false;
 }
 
 class MiniBarPainter extends CustomPainter {
   final List<double> values; MiniBarPainter({required this.values});
   @override
   void paint(Canvas canvas,Size size){
-    final p=Paint()..color=coral.withOpacity(.85)..strokeCap=StrokeCap.round..strokeWidth=5;
+    final p=Paint()..color=champagneRoseGold.withOpacity(.85)..strokeCap=StrokeCap.round..strokeWidth=5;
     final step=size.width/(values.length+1);
     for(var i=0;i<values.length;i++){
       final x=step*(i+1), h=values[i]*size.height;
@@ -2068,7 +3745,7 @@ class MiniLinePainter extends CustomPainter {
   MiniLinePainter(this.animation):super(repaint:animation);
   @override
   void paint(Canvas canvas,Size size){
-    final p=Paint()..color=coral.withOpacity(.82)..style=PaintingStyle.stroke
+    final p=Paint()..color=champagneRoseGold.withOpacity(.82)..style=PaintingStyle.stroke
       ..strokeWidth=2.2..strokeCap=StrokeCap.round..strokeJoin=StrokeJoin.round;
     final path=Path();
     const vals=[.58,.56,.6,.54,.62,.34,.72,.82,.58,.62,.49,.55,.53,.59,.57,.45,.65,.27,.9,.72,.57,.6,.54];
@@ -2089,7 +3766,7 @@ class DottedPulsePainter extends CustomPainter {
   DottedPulsePainter(this.animation):super(repaint:animation);
   @override
   void paint(Canvas canvas,Size size){
-    final p=Paint()..color=coral.withOpacity(.78)..style=PaintingStyle.fill;
+    final p=Paint()..color=champagneRoseGold.withOpacity(.78)..style=PaintingStyle.fill;
     const n=112;
     final phase=animation.value*math.pi*2;
     for(var i=0;i<n;i++){
@@ -2142,12 +3819,18 @@ class _WayNorthWorkspacePageState extends State<_WayNorthWorkspacePage> {
         child:Container(decoration:BoxDecoration(color:const Color(0xFFF7F7F4),borderRadius:BorderRadius.circular(28),border:Border.all(color:white,width:1.2),boxShadow:[BoxShadow(color:ink.withOpacity(.22),blurRadius:50,offset:const Offset(0,20))]),
           child:Column(children:[
             Padding(padding:const EdgeInsets.fromLTRB(26,20,20,16),child:Row(children:[
-              Container(width:42,height:42,decoration:BoxDecoration(color:ink,borderRadius:BorderRadius.circular(14)),child:const Icon(Icons.explore_rounded,color:white,size:20)),
+              Container(width:42,height:42,decoration:BoxDecoration(color:ink,borderRadius:BorderRadius.circular(14)),child:const Icon(WayNorthIcons.compass,color:white,size:20)),
               const SizedBox(width:13),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('WAY/NORTH WORKSPACE',style:TextStyle(fontFamily:'Oswald',fontSize:9,letterSpacing:1.8,color:grey)),Text(title,style:const TextStyle(fontFamily:'SpaceGrotesk',fontSize:23,fontWeight:FontWeight.w700,color:ink))])),
-              IconButton(tooltip:'Search Scripture',onPressed:widget.onSearch,icon:const Icon(Icons.search_rounded,color:ink)),IconButton(tooltip:'Close workspace',onPressed:()=>Navigator.pop(context),icon:const Icon(Icons.close_rounded,color:grey)),
+              IconButton(tooltip:'Search Scripture',onPressed:widget.onSearch,icon:const Icon(WayNorthIcons.magnifyingGlass,color:ink)),IconButton(tooltip:'Close workspace',onPressed:()=>Navigator.pop(context),icon:const Icon(WayNorthIcons.x,color:grey)),
             ])),
             const Divider(height:1,color:Color(0xFFEAE8E3)),
-            Expanded(child:_body(title)),
+            Expanded(child: MediaQuery.sizeOf(context).width >= 850
+                ? WayNorthDesktopTransitions.workspaceContent(
+                    keyValue: title,
+                    child: _body(title),
+                    reducedMotion: MediaQuery.maybeOf(context)?.disableAnimations ?? false,
+                  )
+                : _body(title)),
           ]),
         ),
       ),
@@ -2175,15 +3858,15 @@ class _WayNorthWorkspacePageState extends State<_WayNorthWorkspacePage> {
       SizedBox(width: 320, child: Column(children: [
         Padding(padding: const EdgeInsets.all(16), child: TextField(
           onChanged: (v) => setState(() => _filter = v.toLowerCase()),
-          decoration: InputDecoration(prefixIcon: const Icon(Icons.search_rounded), hintText: 'Find a book', filled: true, fillColor: white,
+          decoration: InputDecoration(prefixIcon: const Icon(WayNorthIcons.magnifyingGlass), hintText: 'Find a book', filled: true, fillColor: white,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none)))),
         Expanded(child: ListView.builder(itemCount: visibleBooks.length, itemBuilder: (c, i) {
           final book = visibleBooks[i];
           final active = book.$1 == _book;
-          return ListTile(dense: true, selected: active, selectedTileColor: coralSoft,
+          return ListTile(dense: true, selected: active, selectedTileColor: champagneRoseGoldTint,
             title: Text(book.$1, style: TextStyle(fontSize: 12, fontWeight: active ? FontWeight.w800 : FontWeight.w500, color: ink)),
             subtitle: Text('${book.$2} chapters', style: const TextStyle(fontSize: 9, color: grey)),
-            trailing: active ? const Icon(Icons.chevron_right, color: coral) : null,
+            trailing: active ? const Icon(WayNorthIcons.caretRight, color: champagneRoseGold) : null,
             onTap: () => setState(() { _book = book.$1; _chapter = 1; }));
         })),
       ])),
@@ -2212,19 +3895,23 @@ class _WayNorthWorkspacePageState extends State<_WayNorthWorkspacePage> {
       ]))),
     ]);
   }
-  Widget _journey()=>SingleChildScrollView(padding:const EdgeInsets.all(26),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_eyebrow('YOUR READING JOURNEY'),const SizedBox(height:8),const Text('Small steps. A lasting rhythm.',style:TextStyle(fontFamily:'PlayfairDisplay',fontSize:30,fontWeight:FontWeight.w700,color:ink)),const SizedBox(height:20),Row(children:[_stat('TODAY’S TIME','${widget.readingSeconds~/60} min',Icons.timer_outlined),_stat('READING GOAL','20 minutes',Icons.flag_outlined),_stat('CURRENT PASSAGE',widget.currentPassage,Icons.menu_book_outlined)]),const SizedBox(height:22),_panel('Daily objective','${(widget.readingProgress*100).round()}% of today’s reading objective',LinearProgressIndicator(value:widget.readingProgress,minHeight:8,backgroundColor:coralSoft,valueColor:const AlwaysStoppedAnimation(coral))),const SizedBox(height:16),_panel('Continue where you left off',widget.currentPassage,Align(alignment:Alignment.centerLeft,child:FilledButton.icon(onPressed:()=>widget.onOpenPassage(widget.currentPassage),icon:const Icon(Icons.play_arrow_rounded),label:const Text('Continue reading')))),const SizedBox(height:16),_panel('Reading streak','Your streak begins as you build consecutive days of reading. This device session currently tracks time, not historical day streaks.',const Icon(Icons.local_fire_department_rounded,color:coral,size:28)),const SizedBox(height:8),const Text('RECENT PASSAGES',style:TextStyle(fontSize:9,letterSpacing:1.3,fontWeight:FontWeight.w800,color:grey)),const SizedBox(height:7),...widget.recentPassages.map((reference)=>ListTile(dense:true,contentPadding:EdgeInsets.zero,leading:const Icon(Icons.history_rounded,color:coral,size:17),title:Text(reference,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w700,color:ink)),trailing:const Icon(Icons.arrow_outward_rounded,size:13,color:grey),onTap:()=>widget.onOpenPassage(reference)))]));
-  Widget _people(String title)=>Padding(padding:const EdgeInsets.all(24),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_eyebrow(title.toUpperCase()),const SizedBox(height:7),const Text('Lives woven through Scripture',style:TextStyle(fontFamily:'PlayfairDisplay',fontSize:29,fontWeight:FontWeight.w700,color:ink)),const SizedBox(height:6),const Text('Browse the supplied character portrait catalogue. Select a portrait to make that person your companion.',style:TextStyle(fontSize:11,color:grey)),const SizedBox(height:14),Expanded(child:GridView.builder(itemCount:widget.characters.length,gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:5,crossAxisSpacing:12,mainAxisSpacing:12,childAspectRatio:.82),itemBuilder:(c,i){final person=widget.characters[i];return InkWell(onTap:()=>widget.onSelectCharacter(person.name),borderRadius:BorderRadius.circular(16),child:Container(padding:const EdgeInsets.all(8),decoration:BoxDecoration(color:white,borderRadius:BorderRadius.circular(16),border:Border.all(color:const Color(0xFFECEAE6))),child:Column(children:[Expanded(child:Image.asset('$avatarRoot${person.path}',fit:BoxFit.contain,errorBuilder:(_,__,___)=>const Icon(Icons.person,size:42))),Text(person.name,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w800,color:ink)),Text(person.role,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:8,color:grey))])));} ))]));
-  Widget _profile()=>SingleChildScrollView(padding:const EdgeInsets.all(28),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_eyebrow('YOUR PERSONAL SPACE'),const SizedBox(height:8),const Text('Your WAY/NORTH profile',style:TextStyle(fontFamily:'PlayfairDisplay',fontSize:30,fontWeight:FontWeight.w700,color:ink)),const SizedBox(height:20),Row(children:[_stat('COMPANION','${widget.characters.length} available',Icons.people_alt_outlined),_stat('BOOKMARKS','${widget.savedPassages.length}',Icons.bookmark_outline),_stat('RECENT PASSAGES','${widget.recentPassages.length}',Icons.history)]),const SizedBox(height:20),_panel('Your current study',widget.currentPassage,const SizedBox.shrink()),_panel('Workspace preferences','Desktop-first layout · Warm light surfaces · Coral accent · Reduced visual noise',const Icon(Icons.tune_rounded,color:coral))]));
-  Widget _saved()=>Padding(padding:const EdgeInsets.all(25),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_eyebrow('YOUR COLLECTION'),const SizedBox(height:8),const Text('Saved passages',style:TextStyle(fontFamily:'PlayfairDisplay',fontSize:30,fontWeight:FontWeight.w700,color:ink)),const SizedBox(height:15),Expanded(child:widget.savedPassages.isEmpty?const Center(child:Text('Your saved passages will appear here.',style:TextStyle(color:grey))):ListView(children:widget.savedPassages.map((r)=>ListTile(leading:const Icon(Icons.bookmark_rounded,color:coral),title:Text(r,style:const TextStyle(fontWeight:FontWeight.w800,color:ink)),trailing:IconButton(onPressed:()=>widget.onToggleBookmark(r),icon:const Icon(Icons.bookmark_remove_outlined)),onTap:()=>widget.onOpenPassage(r))).toList()))]));
-  Widget _timeline()=>SingleChildScrollView(padding:const EdgeInsets.all(26),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_eyebrow('THE BIBLICAL STORY'),const SizedBox(height:8),const Text('A timeline through Scripture',style:TextStyle(fontFamily:'PlayfairDisplay',fontSize:30,fontWeight:FontWeight.w700,color:ink)),const SizedBox(height:18),...['Creation · Genesis 1–2','The patriarchs · Genesis 12–50','The Exodus · Exodus 1–15','The kingdom · 1 Samuel–2 Chronicles','Exile and return · Ezra–Nehemiah','The life of Jesus · The four Gospels','The early church · Acts','Letters to the churches · Romans–Jude','The vision of Revelation · Revelation 1–22'].asMap().entries.map((e)=>ListTile(leading:CircleAvatar(backgroundColor:coralSoft,child:Text('${e.key+1}',style:const TextStyle(color:coral,fontWeight:FontWeight.w800))),title:Text(e.value,style:const TextStyle(fontSize:12,fontWeight:FontWeight.w800,color:ink)),subtitle:const Text('Explore the related book and chapter in the Bible library.',style:TextStyle(fontSize:9,color:grey)),onTap:()=>widget.onOpenPassage(e.value.split(' · ').last.split('–').first)))]));
+  Widget _journey()=>SingleChildScrollView(padding:const EdgeInsets.all(26),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_eyebrow('YOUR READING JOURNEY'),const SizedBox(height:8),const Text('Small steps. A lasting rhythm.',style:TextStyle(fontFamily:'PlayfairDisplay',fontSize:30,fontWeight:FontWeight.w700,color:ink)),const SizedBox(height:20),Row(children:[_stat('TODAY’S TIME','${widget.readingSeconds~/60} min',WayNorthIcons.timer),_stat('READING GOAL','20 minutes',WayNorthIcons.flag),_stat('CURRENT PASSAGE',widget.currentPassage,WayNorthIcons.bookOpen)]),const SizedBox(height:22),_panel('Daily objective','${(widget.readingProgress*100).round()}% of today’s reading objective',LinearProgressIndicator(value:widget.readingProgress,minHeight:8,backgroundColor:champagneRoseGoldTint,valueColor:const AlwaysStoppedAnimation(champagneRoseGold))),const SizedBox(height:16),_panel('Continue where you left off',widget.currentPassage,Align(alignment:Alignment.centerLeft,child:FilledButton.icon(onPressed:()=>widget.onOpenPassage(widget.currentPassage),icon:const Icon(WayNorthIcons.play),label:const Text('Continue reading')))),const SizedBox(height:16),_panel('Reading streak','Your streak begins as you build consecutive days of reading. This device session currently tracks time, not historical day streaks.',const Icon(WayNorthIcons.fire,color:champagneRoseGold,size:28)),const SizedBox(height:8),const Text('RECENT PASSAGES',style:TextStyle(fontSize:9,letterSpacing:1.3,fontWeight:FontWeight.w800,color:grey)),const SizedBox(height:7),...widget.recentPassages.map((reference)=>ListTile(dense:true,contentPadding:EdgeInsets.zero,leading:const Icon(WayNorthIcons.clockCounterClockwise,color:champagneRoseGold,size:17),title:Text(reference,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w700,color:ink)),trailing:const Icon(WayNorthIcons.arrowUpRight,size:13,color:grey),onTap:()=>widget.onOpenPassage(reference)))]));
+  Widget _people(String title)=>Padding(padding:const EdgeInsets.all(24),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_eyebrow(title.toUpperCase()),const SizedBox(height:7),const Text('Lives woven through Scripture',style:TextStyle(fontFamily:'PlayfairDisplay',fontSize:29,fontWeight:FontWeight.w700,color:ink)),const SizedBox(height:6),const Text('Browse the supplied character portrait catalogue. Select a portrait to make that person your companion.',style:TextStyle(fontSize:11,color:grey)),const SizedBox(height:14),Expanded(child:GridView.builder(itemCount:widget.characters.length,gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:5,crossAxisSpacing:12,mainAxisSpacing:12,childAspectRatio:.82),itemBuilder:(c,i){final person=widget.characters[i];return InkWell(onTap:()=>widget.onSelectCharacter(person.name),borderRadius:BorderRadius.circular(16),child:Container(padding:const EdgeInsets.all(8),decoration:BoxDecoration(color:white,borderRadius:BorderRadius.circular(16),border:Border.all(color:const Color(0xFFECEAE6))),child:Column(children:[Expanded(child:Image.asset('$avatarRoot${person.path}',fit:BoxFit.contain,errorBuilder:(_,__,___)=>const Icon(WayNorthIcons.user,size:42))),Text(person.name,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w800,color:ink)),Text(person.role,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:8,color:grey))])));} ))]));
+  Widget _profile()=>SingleChildScrollView(padding:const EdgeInsets.all(28),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_eyebrow('YOUR PERSONAL SPACE'),const SizedBox(height:8),const Text('Your WAY/NORTH profile',style:TextStyle(fontFamily:'PlayfairDisplay',fontSize:30,fontWeight:FontWeight.w700,color:ink)),const SizedBox(height:20),Row(children:[_stat('COMPANION','${widget.characters.length} available',WayNorthIcons.usersThree),_stat('BOOKMARKS','${widget.savedPassages.length}',WayNorthIcons.bookmarkSimple),_stat('RECENT PASSAGES','${widget.recentPassages.length}',WayNorthIcons.clockCounterClockwise)]),const SizedBox(height:20),_panel('Your current study',widget.currentPassage,const SizedBox.shrink()),_panel('Workspace preferences','Desktop-first layout · Warm light surfaces · Champagne Rose Gold accent · Reduced visual noise',const Icon(WayNorthIcons.slidersHorizontal,color:champagneRoseGold))]));
+  Widget _saved()=>Padding(padding:const EdgeInsets.all(25),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_eyebrow('YOUR COLLECTION'),const SizedBox(height:8),const Text('Saved passages',style:TextStyle(fontFamily:'PlayfairDisplay',fontSize:30,fontWeight:FontWeight.w700,color:ink)),const SizedBox(height:15),Expanded(child:widget.savedPassages.isEmpty?const Center(child:Text('Your saved passages will appear here.',style:TextStyle(color:grey))):ListView(children:widget.savedPassages.map((r)=>ListTile(leading:const Icon(WayNorthIcons.bookmarkSimpleFill,color:champagneRoseGold),title:Text(r,style:const TextStyle(fontWeight:FontWeight.w800,color:ink)),trailing:IconButton(onPressed:()=>widget.onToggleBookmark(r),icon:const Icon(WayNorthIcons.bookmarkSimple)),onTap:()=>widget.onOpenPassage(r))).toList()))]));
+  Widget _timeline()=>SingleChildScrollView(padding:const EdgeInsets.all(26),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_eyebrow('THE BIBLICAL STORY'),const SizedBox(height:8),const Text('A timeline through Scripture',style:TextStyle(fontFamily:'PlayfairDisplay',fontSize:30,fontWeight:FontWeight.w700,color:ink)),const SizedBox(height:18),...['Creation · Genesis 1–2','The patriarchs · Genesis 12–50','The Exodus · Exodus 1–15','The kingdom · 1 Samuel–2 Chronicles','Exile and return · Ezra–Nehemiah','The life of Jesus · The four Gospels','The early church · Acts','Letters to the churches · Romans–Jude','The vision of Revelation · Revelation 1–22'].asMap().entries.map((e)=>ListTile(leading:CircleAvatar(backgroundColor:champagneRoseGoldTint,child:Text('${e.key+1}',style:const TextStyle(color:champagneRoseGold,fontWeight:FontWeight.w800))),title:Text(e.value,style:const TextStyle(fontSize:12,fontWeight:FontWeight.w800,color:ink)),subtitle:const Text('Explore the related book and chapter in the Bible library.',style:TextStyle(fontSize:9,color:grey)),onTap:()=>widget.onOpenPassage(e.value.split(' · ').last.split('–').first)))]));
   Widget _explorer()=>SingleChildScrollView(padding:const EdgeInsets.all(24),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_eyebrow('SCRIPTURE GEOGRAPHY'),const SizedBox(height:8),const Text('Places, journeys & lands',style:TextStyle(fontFamily:'PlayfairDisplay',fontSize:30,fontWeight:FontWeight.w700,color:ink)),const SizedBox(height:15),ClipRRect(borderRadius:BorderRadius.circular(20),child:Image.asset('assets/images/earth_globe_reference.png',height:280,width:double.infinity,fit:BoxFit.contain)),const SizedBox(height:12),Wrap(spacing:10,runSpacing:10,children:[_place('Jerusalem','A central city in the biblical narrative','2 Samuel 5:6–10',()=>widget.onOpenPassage('2 Samuel 5')), _place('Bethlehem','The birthplace of Jesus','Luke 2:4–7',()=>widget.onOpenPassage('Luke 2')), _place('Nazareth','The town associated with Jesus’ upbringing','Luke 2:39–40',()=>widget.onOpenPassage('Luke 2')), _place('The Sea of Galilee','A setting for many events in Jesus’ ministry','Mark 4:35–41',()=>widget.onOpenPassage('Mark 4')), _place('Mount Sinai','Associated with the giving of the Law','Exodus 19',()=>widget.onOpenPassage('Exodus 19')), _place('The Jordan River','A significant river in biblical journeys','Joshua 3',()=>widget.onOpenPassage('Joshua 3'))]) ]));
-  Widget _daily()=>SingleChildScrollView(padding:const EdgeInsets.all(28),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_eyebrow('A MOMENT IN THE WORD'),const SizedBox(height:10),const Text('“The Lord is my shepherd; I shall not want.”',style:TextStyle(fontFamily:'PlayfairDisplay',fontSize:34,height:1.2,fontWeight:FontWeight.w700,color:ink)),const SizedBox(height:12),const Text('PSALM 23:1 · KING JAMES VERSION',style:TextStyle(fontSize:10,letterSpacing:1.3,fontWeight:FontWeight.w800,color:coral)),const SizedBox(height:22),_panel('A quiet reflection','Where might you need guidance, rest or reassurance today? Take a moment to reflect on the image of a shepherd who provides and leads.',const Icon(Icons.spa_outlined,color:coral))]));
-  Widget _ambience()=>Padding(padding:const EdgeInsets.all(28),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_eyebrow('MAKE THE SPACE YOURS'),const SizedBox(height:8),const Text('A calmer desktop workspace',style:TextStyle(fontFamily:'PlayfairDisplay',fontSize:30,fontWeight:FontWeight.w700,color:ink)),const SizedBox(height:18),_panel('Visual character','Warm ivory surfaces, deep ink contrast, coral accents, layered glass and a quiet editorial typography system.',const Icon(Icons.palette_outlined,color:coral)),_panel('Motion','Ambient dot-wave movement and gentle transitions are active on the home dashboard.',const Icon(Icons.animation_rounded,color:coral))]));
-  Widget _reader(String reference)=>Padding(padding:const EdgeInsets.all(28),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_eyebrow('READING SPACE'),const SizedBox(height:8),Text(reference,style:const TextStyle(fontFamily:'PlayfairDisplay',fontSize:32,fontWeight:FontWeight.w700,color:ink)),const SizedBox(height:18),const Text('The selected book and chapter are ready in your reading journey. Full chapter verse text is not included in this project package yet; this view does not invent or fabricate Scripture.',style:TextStyle(fontSize:13,height:1.6,color:grey)),const SizedBox(height:18),Wrap(spacing:10,children:[FilledButton.icon(onPressed:()=>widget.onToggleBookmark(reference),icon:const Icon(Icons.bookmark_add_outlined),label:const Text('Save reference')),OutlinedButton.icon(onPressed:widget.onSearch,icon:const Icon(Icons.search),label:const Text('Find a passage'))]) ]));
-  Widget _quickActions()=>Padding(padding:const EdgeInsets.all(28),child:Wrap(spacing:12,runSpacing:12,children:[_action('Search Scripture',Icons.search,widget.onSearch),_action('Open Bible',Icons.menu_book,()=>setState(()=>_book='Genesis')),_action('Your companion',Icons.people,widget.onChooseCharacter),_action('Daily Scripture',Icons.auto_stories,()=>Navigator.pop(context))]));
-  Widget _stat(String label,String value,IconData icon)=>Expanded(child:Container(margin:const EdgeInsets.only(right:10),padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:white,borderRadius:BorderRadius.circular(17)),child:Row(children:[Icon(icon,color:coral,size:18),const SizedBox(width:9),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(label,style:const TextStyle(fontSize:8,letterSpacing:.8,color:grey,fontWeight:FontWeight.w800)),const SizedBox(height:5),Text(value,style:const TextStyle(fontSize:12,color:ink,fontWeight:FontWeight.w800),maxLines:1,overflow:TextOverflow.ellipsis)]))])));
+  Widget _daily()=>Center(child:Padding(padding:const EdgeInsets.all(28),child:Column(mainAxisSize:MainAxisSize.min,children:[Container(width:64,height:64,decoration:BoxDecoration(color:champagneRoseGoldTint,borderRadius:BorderRadius.circular(22)),child:const Icon(WayNorthIcons.bookOpenText,color:champagneRoseGold,size:28)),const SizedBox(height:18),const Text('Your week in Scripture',style:TextStyle(fontFamily:'PlayfairDisplay',fontSize:28,fontWeight:FontWeight.w700,color:ink)),const SizedBox(height:8),const Text('Seven daily editions, thoughtfully composed and unlocked as each day arrives.',textAlign:TextAlign.center,style:TextStyle(fontSize:12,height:1.5,color:grey)),const SizedBox(height:20),FilledButton.icon(onPressed:(){final navigator=Navigator.of(context,rootNavigator:true);navigator.pop();navigator.push(WayNorthDesktopTransitions.page<void>(
+              (_)=>const DailyScriptureStatusScreen(),
+              settingsName:'/daily-scripture',
+              reducedMotion: MediaQuery.maybeOf(context)?.disableAnimations ?? false,
+            ));},icon:const Icon(WayNorthIcons.arrowsOut),label:const Text('Open Scripture status'),style:FilledButton.styleFrom(backgroundColor:ink,foregroundColor:white,padding:const EdgeInsets.symmetric(horizontal:20,vertical:15)))])));
+  Widget _ambience()=>Padding(padding:const EdgeInsets.all(28),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_eyebrow('MAKE THE SPACE YOURS'),const SizedBox(height:8),const Text('A calmer desktop workspace',style:TextStyle(fontFamily:'PlayfairDisplay',fontSize:30,fontWeight:FontWeight.w700,color:ink)),const SizedBox(height:18),_panel('Visual character','Warm ivory surfaces, deep ink contrast, Champagne Rose Gold accents, layered glass and a quiet editorial typography system.',const Icon(WayNorthIcons.palette,color:champagneRoseGold)),_panel('Motion','Ambient dot-wave movement and gentle transitions are active on the home dashboard.',const Icon(WayNorthIcons.filmStrip,color:champagneRoseGold))]));
+  Widget _reader(String reference)=>Padding(padding:const EdgeInsets.all(28),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_eyebrow('READING SPACE'),const SizedBox(height:8),Text(reference,style:const TextStyle(fontFamily:'PlayfairDisplay',fontSize:32,fontWeight:FontWeight.w700,color:ink)),const SizedBox(height:18),const Text('The selected book and chapter are ready in your reading journey. Full chapter verse text is not included in this project package yet; this view does not invent or fabricate Scripture.',style:TextStyle(fontSize:13,height:1.6,color:grey)),const SizedBox(height:18),Wrap(spacing:10,children:[FilledButton.icon(onPressed:()=>widget.onToggleBookmark(reference),icon:const Icon(WayNorthIcons.bookmarkSimple),label:const Text('Save reference')),OutlinedButton.icon(onPressed:widget.onSearch,icon:const Icon(WayNorthIcons.magnifyingGlass),label:const Text('Find a passage'))]) ]));
+  Widget _quickActions()=>Padding(padding:const EdgeInsets.all(28),child:Wrap(spacing:12,runSpacing:12,children:[_action('Search Scripture',WayNorthIcons.magnifyingGlass,widget.onSearch),_action('Open Bible',WayNorthIcons.bookOpen,()=>setState(()=>_book='Genesis')),_action('Your companion',WayNorthIcons.users,widget.onChooseCharacter),_action('Daily Scripture',WayNorthIcons.bookOpenText,()=>Navigator.pop(context))]));
+  Widget _stat(String label,String value,IconData icon)=>Expanded(child:Container(margin:const EdgeInsets.only(right:10),padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:white,borderRadius:BorderRadius.circular(17)),child:Row(children:[Icon(icon,color:champagneRoseGold,size:18),const SizedBox(width:9),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(label,style:const TextStyle(fontSize:8,letterSpacing:.8,color:grey,fontWeight:FontWeight.w800)),const SizedBox(height:5),Text(value,style:const TextStyle(fontSize:12,color:ink,fontWeight:FontWeight.w800),maxLines:1,overflow:TextOverflow.ellipsis)]))])));
   Widget _panel(String title,String body,Widget trailing)=>Container(width:double.infinity,margin:const EdgeInsets.only(bottom:12),padding:const EdgeInsets.all(17),decoration:BoxDecoration(color:white,borderRadius:BorderRadius.circular(17),border:Border.all(color:const Color(0xFFECEAE6))),child:Row(children:[Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(fontSize:13,fontWeight:FontWeight.w800,color:ink)),const SizedBox(height:5),Text(body,style:const TextStyle(fontSize:10,height:1.45,color:grey))])),const SizedBox(width:14),trailing]));
   Widget _eyebrow(String s)=>Text(s,style:const TextStyle(fontFamily:'Oswald',fontSize:9,letterSpacing:1.7,fontWeight:FontWeight.w700,color:grey));
-  Widget _place(String name,String description,String reference,VoidCallback onTap)=>Material(color:Colors.transparent,child:InkWell(onTap:onTap,borderRadius:BorderRadius.circular(15),child:Container(width:300,padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:white,borderRadius:BorderRadius.circular(15)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(name,style:const TextStyle(fontSize:13,fontWeight:FontWeight.w800,color:ink)),const SizedBox(height:4),Text(description,style:const TextStyle(fontSize:10,color:grey)),const SizedBox(height:7),Row(children:[Text(reference,style:const TextStyle(fontSize:9,color:coral,fontWeight:FontWeight.w800)),const Spacer(),const Icon(Icons.arrow_outward_rounded,size:12,color:grey)])]))));
-  Widget _action(String label,IconData icon,VoidCallback onTap)=>ActionChip(avatar:Icon(icon,color:coral,size:16),label:Text(label),onPressed:onTap,backgroundColor:white);
+  Widget _place(String name,String description,String reference,VoidCallback onTap)=>Material(color:Colors.transparent,child:InkWell(onTap:onTap,borderRadius:BorderRadius.circular(15),child:Container(width:300,padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:white,borderRadius:BorderRadius.circular(15)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(name,style:const TextStyle(fontSize:13,fontWeight:FontWeight.w800,color:ink)),const SizedBox(height:4),Text(description,style:const TextStyle(fontSize:10,color:grey)),const SizedBox(height:7),Row(children:[Text(reference,style:const TextStyle(fontSize:9,color:champagneRoseGold,fontWeight:FontWeight.w800)),const Spacer(),const Icon(WayNorthIcons.arrowUpRight,size:12,color:grey)])]))));
+  Widget _action(String label,IconData icon,VoidCallback onTap)=>ActionChip(avatar:Icon(icon,color:champagneRoseGold,size:16),label:Text(label),onPressed:onTap,backgroundColor:white);
 }
