@@ -151,7 +151,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1000));
       expect(find.text('Stay close to the Word.'), findsOneWidget);
       expect(find.text('YOUR BIBLICAL COMPANION'), findsOneWidget);
-      expect(tester.takeException(), isNull,
+      final layoutException = tester.takeException();
+      if (layoutException != null) {
+        debugDumpRenderTree();
+      }
+      expect(layoutException, isNull,
           reason: 'Desktop layout overflowed at $size');
     }
     addTearDown(tester.view.resetPhysicalSize);
