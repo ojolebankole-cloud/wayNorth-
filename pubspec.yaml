@@ -1,5 +1,5 @@
 name: waynorth_home_experience
-description: WAY/NORTH responsive home experience prototype.
+description: WAY/NORTH Bible exploration desktop experience.
 publish_to: 'none'
 version: 0.1.0+1
 environment:
@@ -7,6 +7,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  lottie: ^3.3.1
+  geolocator: ^13.0.2
+  http: ^1.2.2
+  url_launcher: ^6.3.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -14,8 +18,10 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/animations/
     - assets/brand/
     - assets/images/earth_globe.webp
+    - assets/images/earth_globe_reference.png
     - assets/images/journey_slideshow/
     - assets/images/WAYNORTH_Bible_Avatar_Library/
     - assets/images/WAYNORTH_Bible_Avatar_Library/needs_review/
@@ -70,3 +76,51 @@ flutter:
     - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/sarah/
     - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/shem/
     - assets/images/WAYNORTH_Bible_Avatar_Library/old_testament/tamar/
+
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope/Manrope-VariableFont_wght.ttf
+          weight: 400
+          style: normal
+    - family: DMSans
+      fonts:
+        - asset: assets/fonts/DMSans/DMSans-VariableFont_opsz,wght.ttf
+          weight: 400
+    - family: SpaceGrotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk/SpaceGrotesk-VariableFont_wght.ttf
+          weight: 400
+    - family: PlayfairDisplay
+      fonts:
+        - asset: assets/fonts/PlayfairDisplay/PlayfairDisplay-VariableFont_wght.ttf
+          weight: 400
+    - family: Oswald
+      fonts:
+        - asset: assets/fonts/Oswald/Oswald-VariableFont_wght.ttf
+          weight: 400
+    - family: Caveat
+      fonts:
+        - asset: assets/fonts/Caveat/Caveat-VariableFont_wght.ttf
+          weight: 400
+    - family: DancingScript
+      fonts:
+        - asset: assets/fonts/DancingScript/DancingScript-VariableFont_wght.ttf
+          weight: 400
+    - family: CaacupeOne
+      fonts:
+        - asset: assets/fonts/CaacupeOne/CaacupeOne-Regular.ttf
+    - family: OpenSans
+      fonts:
+        - asset: assets/fonts/OpenSans/OpenSans-VariableFont_wdth,wght.ttf
+          weight: 400
+    - family: SmoochSans
+      fonts:
+        - asset: assets/fonts/SmoochSans/SmoochSans-VariableFont_wght.ttf
+          weight: 400
+    - family: ShadowsIntoLight
+      fonts:
+        - asset: assets/fonts/ShadowsIntoLight/ShadowsIntoLight-Regular.ttf
+    - family: Zeyada
+      fonts:
+        - asset: assets/fonts/Zeyada/Zeyada-Regular.ttf

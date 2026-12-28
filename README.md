@@ -62,4 +62,8 @@ After the push, open the repository's **Actions** tab. The `WAY-NORTH Flutter CI
 
 ## Current scope and verification status
 
-This is the initial home-screen implementation, not the complete WAY/NORTH product. The avatar catalogue contains 55 named character records and 56 WebP files including one item awaiting review. Every catalogue image path was checked against the bundled files during packaging. Flutter compilation and device-level visual verification must still be performed by GitHub Actions and on real devices; they have not been run in this packaging environment.
+The Windows/desktop home dashboard has been rebuilt around the supplied layered landscape reference: a warm off-white canvas, compact toolbar, broad left information surface with a coral dot-matrix waveform, light and dark lower surfaces, a transparent independently positioned character portrait, overlapping glass information layers, and a curved translucent navigation dome with tap and swipe selection. The existing mobile dashboard has been retained separately.
+
+The bundled avatar catalogue contains 55 named character records. Every catalogue image path was checked against the bundled files. See `docs/WAYNORTH_WINDOWS_VISUAL_SPEC.md` for the design rules and `docs/IMPLEMENTATION_REPORT.md` for the exact scope and verification limitations.
+
+Flutter compilation, automated widget tests, and a real Windows screenshot comparison could not be run in the packaging environment because the Flutter/Dart SDK and Windows desktop toolchain are not installed here. Those checks remain required before visual sign-off.
