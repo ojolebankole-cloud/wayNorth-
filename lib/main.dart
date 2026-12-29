@@ -1203,6 +1203,132 @@ class _ChristianDiscoveryCardState extends State<_ChristianDiscoveryCard> {
     }
   }
 
+  Future<void> _openLibrary() async {
+    if (_entries.isEmpty) return;
+
+    await showDialog<void>(
+      context: context,
+      barrierColor: ink.withOpacity(.26),
+      builder: (dialogContext) => Dialog(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        insetPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 20,
+        ),
+        child: _NorthGlass(
+          radius: 26,
+          padding: EdgeInsets.zero,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: 620,
+              maxHeight: MediaQuery.sizeOf(dialogContext).height * .82,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 12, 12),
+                  child: Row(
+                    children: [
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'CHRISTIAN DISCOVERIES',
+                              style: TextStyle(
+                                fontSize: 9,
+                                letterSpacing: 1.3,
+                                fontWeight: FontWeight.w800,
+                                color: warmBronze,
+                              ),
+                            ),
+                            SizedBox(height: 5),
+                            Text(
+                              'Discovery Library',
+                              style: TextStyle(
+                                fontFamily: 'PlayfairDisplay',
+                                fontSize: 21,
+                                fontWeight: FontWeight.w700,
+                                color: ink,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Close library',
+                        onPressed: () => Navigator.of(dialogContext).pop(),
+                        icon: const Icon(Icons.close_rounded, color: ink),
+                      ),
+                    ],
+                  ),
+                ),
+                Divider(
+                  height: 1,
+                  color: champagneRoseGold.withOpacity(.22),
+                ),
+                Flexible(
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    itemCount: _entries.length,
+                    separatorBuilder: (_, __) => Divider(
+                      height: 1,
+                      indent: 18,
+                      endIndent: 18,
+                      color: champagneRoseGold.withOpacity(.12),
+                    ),
+                    itemBuilder: (context, index) {
+                      final item = _entries[index];
+                      final isCurrent = item.id == _current?.id;
+
+                      return ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 3,
+                        ),
+                        title: Text(
+                          item.title,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: ink,
+                          ),
+                        ),
+                        subtitle: Text(
+                          '${item.category} · ${item.id}',
+                          style: const TextStyle(
+                            fontSize: 10,
+                            color: grey,
+                          ),
+                        ),
+                        trailing: Icon(
+                          isCurrent
+                              ? Icons.check_circle_rounded
+                              : Icons.arrow_forward_ios_rounded,
+                          size: isCurrent ? 17 : 13,
+                          color: warmBronze,
+                        ),
+                        onTap: () {
+                          Navigator.of(dialogContext).pop();
+                          if (!mounted) return;
+                          setState(() => _current = item);
+                          _openDiscovery();
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _openDiscovery() async {
     final entry = _current;
     if (entry == null) return;
@@ -3191,7 +3317,7 @@ class _ScriptureSearchLayerState extends State<_ScriptureSearchLayer> {
           ])),
         ])),
       ),
-    )));
+    ))));
   void _openResult(String reference) { Navigator.pop(context); widget.onOpenPassage(reference); }
   void _submitSearch(String value) {
     final q=value.trim();
