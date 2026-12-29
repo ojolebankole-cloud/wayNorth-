@@ -23,7 +23,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/data/daily_scripture_kjv.json
-    - assets/data/daily_scripture_photography.json\n    - assets/data/christian_discoveries_808.json
+    - assets/data/daily_scripture_photography.json
+    - assets/data/christian_discoveries_808.json
     - assets/animations/
     - assets/brand/
     - assets/video/

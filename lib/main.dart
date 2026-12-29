@@ -8,7 +8,8 @@ import 'core/waynorth_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:lottie/lottie.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:http/http.dart' as http;\nimport 'package:shared_preferences/shared_preferences.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'daily_scripture/daily_scripture_status_screen.dart';
 import 'daily_scripture/daily_scripture_hero.dart';
@@ -1504,7 +1505,8 @@ class _DiscoveryDetailSection extends StatelessWidget {
   }
 }
 
-\nclass _DiscoverySourcesText extends StatelessWidget {
+
+class _DiscoverySourcesText extends StatelessWidget {
   final String body;
   const _DiscoverySourcesText({required this.body});
 
