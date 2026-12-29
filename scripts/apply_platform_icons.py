@@ -52,10 +52,17 @@ def apply_ios() -> None:
     if destination.exists():
         shutil.rmtree(destination)
     shutil.copytree(source, destination)
-    info = (ROOT / "ios/Runner/Info.plist").read_text(encoding="utf-8")
-    if "AppIcon" not in info:
-        raise RuntimeError("Generated iOS Info.plist does not appear to reference the AppIcon asset catalog")
-    print("Applied iOS AppIcon asset catalog.")
+    project = ROOT / "ios/Runner.xcodeproj/project.pbxproj"
+    require(project, "generated iOS Xcode project")
+
+    project_settings = project.read_text(encoding="utf-8")
+    if "ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;" not in project_settings:
+        raise RuntimeError(
+            "Generated iOS Xcode project does not configure "
+            "ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon"
+        )
+
+    print("Applied and verified iOS AppIcon asset catalog.")
 
 
 def apply_windows() -> None:
