@@ -29,6 +29,8 @@ jobs:
           cache: true
       - name: Generate platform folders
         run: flutter create --platforms=android,ios,web,windows .
+      - name: Apply and verify WAY/NORTH platform icons
+        run: python scripts/apply_platform_icons.py --platform all
       - name: Resolve packages
         run: flutter pub get
       - name: Analyze Dart source
@@ -51,6 +53,8 @@ jobs:
           channel: stable
           cache: true
       - run: flutter create --platforms=android .
+      - name: Apply Android launcher icons
+        run: python scripts/apply_platform_icons.py --platform android
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
@@ -71,6 +75,8 @@ jobs:
           channel: stable
           cache: true
       - run: flutter create --platforms=web .
+      - name: Verify website and PWA icons
+        run: python scripts/apply_platform_icons.py --platform web
       - run: flutter pub get
       - run: flutter build web --release
       - name: Package web build
@@ -93,6 +99,8 @@ jobs:
           channel: stable
           cache: true
       - run: flutter create --platforms=windows .
+      - name: Apply Windows executable icon
+        run: python scripts/apply_platform_icons.py --platform windows
       - run: flutter pub get
       - run: flutter build windows --release
       - name: Package Windows build
@@ -116,6 +124,8 @@ jobs:
           channel: stable
           cache: true
       - run: flutter create --platforms=ios .
+      - name: Apply iOS AppIcon asset catalog
+        run: python3 scripts/apply_platform_icons.py --platform ios
       - run: flutter pub get
       - run: flutter build ios --release --no-codesign
       - name: Package unsigned iOS app

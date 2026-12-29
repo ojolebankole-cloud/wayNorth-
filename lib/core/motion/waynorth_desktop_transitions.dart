@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 
 /// Shared desktop route and overlay transitions for WAY/NORTH.
@@ -39,20 +41,29 @@ abstract final class WayNorthDesktopTransitions {
           curve: Curves.easeOutCubic,
           reverseCurve: Curves.easeInCubic,
         );
+        final animatedSurface = reduced
+            ? child
+            : SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, .018),
+                  end: Offset.zero,
+                ).animate(curved),
+                child: ScaleTransition(
+                  scale: Tween<double>(begin: .975, end: 1).animate(curved),
+                  child: child,
+                ),
+              );
+        // A shared desktop overlay treatment: dialogs sit over a softly
+        // defocused application surface. Mobile keeps its existing Material route.
         return FadeTransition(
           opacity: curved,
-          child: reduced
-              ? child
-              : SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0, .018),
-                    end: Offset.zero,
-                  ).animate(curved),
-                  child: ScaleTransition(
-                    scale: Tween<double>(begin: .975, end: 1).animate(curved),
-                    child: child,
-                  ),
-                ),
+          child: BackdropFilter(
+            filter: ui.ImageFilter.blur(
+              sigmaX: reduced ? 0 : 9 * animation.value,
+              sigmaY: reduced ? 0 : 9 * animation.value,
+            ),
+            child: animatedSurface,
+          ),
         );
       },
     );

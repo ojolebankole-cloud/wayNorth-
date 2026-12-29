@@ -98,6 +98,19 @@ void main() {
     expect(tester.getSize(wave).width, greaterThan(100),
         reason: 'The Lottie accent should be substantially larger than before.');
     expect(tester.getSize(wave).height, greaterThan(70));
+    final cardRect = tester.getRect(
+      find.byKey(const ValueKey('recent_discovery_surface')),
+    );
+    final waveRect = tester.getRect(wave);
+    expect(waveRect.left, greaterThanOrEqualTo(cardRect.left));
+    expect(waveRect.top, greaterThanOrEqualTo(cardRect.top));
+    expect(waveRect.right, lessThanOrEqualTo(cardRect.right));
+    expect(waveRect.bottom, lessThanOrEqualTo(cardRect.bottom));
+    expect(
+      find.byKey(const ValueKey('topbar_accent_lottie')),
+      findsOneWidget,
+      reason: 'The branded church animation must use the shared accent-aware Lottie path.',
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -135,6 +148,7 @@ void main() {
       Size(1024, 768),
       Size(1280, 720),
       Size(1366, 768),
+      Size(1440, 900),
       Size(1600, 900),
       Size(1920, 1080),
     ];
@@ -151,6 +165,38 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1000));
       expect(find.text('Stay close to the Word.'), findsOneWidget);
       expect(find.text('YOUR BIBLICAL COMPANION'), findsOneWidget);
+      final discoveryCard = tester.getRect(
+        find.byKey(const ValueKey('recent_discovery_surface')),
+      );
+      final discoveryWave = tester.getRect(
+        find.byKey(const ValueKey('recent_discovery_lottie')),
+      );
+      expect(
+        discoveryWave.left,
+        greaterThanOrEqualTo(discoveryCard.left),
+        reason: 'Recent Discovery artwork must stay inside its card at $size.',
+      );
+      expect(
+        discoveryWave.right,
+        lessThanOrEqualTo(discoveryCard.right),
+        reason: 'Recent Discovery artwork must not extend past the card at $size.',
+      );
+      expect(
+        discoveryWave.bottom,
+        lessThanOrEqualTo(discoveryCard.bottom),
+        reason: 'Recent Discovery artwork must not overflow vertically at $size.',
+      );
+      final portrait = tester.getRect(
+        find.byKey(const ValueKey('companion_portrait_anchor')),
+      );
+      final waveformCards = tester.getRect(
+        find.byKey(const ValueKey('companion_waveform_cards')),
+      );
+      expect(
+        portrait.bottom,
+        lessThanOrEqualTo(waveformCards.top),
+        reason: 'Companion waveform cards must remain below the portrait at $size.',
+      );
       final layoutException = tester.takeException();
       if (layoutException != null) {
         debugDumpRenderTree();
@@ -162,7 +208,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
   });
 
-  testWidgets('desktop greeting and live weather render directly on the canvas',
+  testWidgets('desktop greeting scrolls with dashboard while app header stays fixed',
       (tester) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
@@ -172,11 +218,42 @@ void main() {
     await _pumpDashboard(tester);
     await tester.pump(const Duration(milliseconds: 100));
 
-    final strip = tester.widget<Container>(
-      find.byKey(const ValueKey('desktop_welcome_background_strip')),
+    final welcome = find.byKey(
+      const ValueKey('desktop_welcome_background_strip'),
     );
+    final scrollContent = find.byKey(
+      const ValueKey('desktop_dashboard_scroll_content'),
+    );
+    final fixedHeader = find.byKey(
+      const ValueKey('desktop_fixed_application_header'),
+    );
+    final strip = tester.widget<Container>(welcome);
     expect(strip.decoration, isNull,
         reason: 'The greeting/weather strip must not have a card surface.');
+    expect(
+      find.ancestor(of: welcome, matching: scrollContent),
+      findsOneWidget,
+      reason: 'Greeting, date, location and weather must scroll with dashboard content.',
+    );
+    expect(
+      find.ancestor(of: fixedHeader, matching: scrollContent),
+      findsNothing,
+      reason: 'The branded application header must remain outside dashboard scrolling.',
+    );
+    final headerTopBeforeScroll = tester.getTopLeft(fixedHeader).dy;
+    final welcomeTopBeforeScroll = tester.getTopLeft(welcome).dy;
+    await tester.drag(scrollContent, const Offset(0, -180));
+    await tester.pump(const Duration(milliseconds: 260));
+    expect(
+      tester.getTopLeft(fixedHeader).dy,
+      closeTo(headerTopBeforeScroll, .5),
+      reason: 'The WAY/NORTH app header must remain stationary while scrolling.',
+    );
+    expect(
+      tester.getTopLeft(welcome).dy,
+      lessThan(welcomeTopBeforeScroll),
+      reason: 'The greeting and live context must move with dashboard content.',
+    );
     expect(find.textContaining('welcome back'), findsOneWidget);
     expect(find.textContaining('Your quiet space to explore the Word'),
         findsOneWidget);
@@ -233,6 +310,19 @@ void main() {
     expect(find.text('Adam'), findsOneWidget);
     expect(find.byKey(const ValueKey('companion_portrait_anchor')),
         findsOneWidget);
+    expect(find.byKey(const ValueKey('companion_waveform_cards')),
+        findsOneWidget);
+    final portraitRect = tester.getRect(
+      find.byKey(const ValueKey('companion_portrait_anchor')),
+    );
+    final waveformRect = tester.getRect(
+      find.byKey(const ValueKey('companion_waveform_cards')),
+    );
+    expect(
+      portraitRect.bottom,
+      lessThanOrEqualTo(waveformRect.top),
+      reason: 'The waveform cards must begin below the companion portrait.',
+    );
     expect(find.text('SCRIPTURE THREAD'), findsOneWidget);
     expect(find.text('A life remembered in Scripture'), findsOneWidget);
     expect(find.text('PORTRAIT RECORDS'), findsOneWidget);

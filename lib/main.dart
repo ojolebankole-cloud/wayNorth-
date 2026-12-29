@@ -3,11 +3,12 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'core/waynorth_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:lottie/lottie.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:http/http.dart' as http;
+import 'package:http/http.dart' as http;\nimport 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'daily_scripture/daily_scripture_status_screen.dart';
 import 'daily_scripture/daily_scripture_hero.dart';
@@ -31,6 +32,27 @@ const Color green = Color(0xFF69C879);
 const Color white = Colors.white;
 const String avatarRoot = 'assets/images/WAYNORTH_Bible_Avatar_Library/';
 
+/// Shared optical and elevation tokens for WAY/NORTH's desktop glass system.
+/// Navigation uses the stronger floating treatment; companion surfaces use
+/// the quieter content treatment while sharing the same edge, tint and light.
+abstract final class _NorthGlassTokens {
+  static const double surfaceBlur = 18;
+  static const double navigationBlur = 22;
+  static const double microBlur = 12;
+  static const double maxSurfaceTintOpacity = .68;
+  static const double surfaceFillTop = .30;
+  static const double surfaceFillBottom = .20;
+  static const double edgeOpacity = .72;
+  static const double innerEdgeOpacity = .20;
+  static const double surfaceShadowOpacity = .065;
+  static const double navigationShadowOpacity = .17;
+  static const double defaultRadius = 22;
+  static const Color coolHighlight = Color(0xFFFFFFFF);
+  static const Color rimHighlight = Color(0xBFFFFFFF);
+  static const Color softHighlight = Color(0xAFFFFFFF);
+  static const Color warmRefraction = Color(0xFFE9E2DD);
+}
+
 class WayNorthApp extends StatelessWidget {
   const WayNorthApp({super.key});
   @override
@@ -40,12 +62,43 @@ class WayNorthApp extends StatelessWidget {
     theme: ThemeData(
       useMaterial3: true,
       scaffoldBackgroundColor: pale,
-      colorScheme: ColorScheme.fromSeed(seedColor: champagneRoseGold, surface: pale),
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: champagneRoseGold,
+        surface: pale,
+      ).copyWith(primary: champagneRoseGold),
       fontFamily: 'Manrope',
     ),
     home: WayNorthWelcomeScreen(dashboardBuilder: (_) => const WayNorthHome()),
   );
 }
+
+/// Builds an accent-aware Lottie animation using the active Material theme.
+/// All authored vector fills are delegated at runtime, so changing the app's
+/// ColorScheme.primary updates both dashboard animations without editing JSON.
+Widget _accentLottieAsset(
+  String asset, {
+  required Color accent,
+  BoxFit fit = BoxFit.contain,
+  Alignment alignment = Alignment.center,
+  bool repeat = true,
+  bool animate = true,
+  Key? key,
+}) => Lottie.asset(
+  asset,
+  key: key,
+  fit: fit,
+  alignment: alignment,
+  repeat: repeat,
+  animate: animate,
+  delegates: LottieDelegates(
+    values: [
+      ValueDelegate.color(
+        const ['**', '**', 'Fill 1'],
+        value: accent,
+      ),
+    ],
+  ),
+);
 
 class BiblicalCharacter {
   final String name, role, path, age, ageReference, testament;
@@ -266,13 +319,22 @@ class _WayNorthHomeState extends State<WayNorthHome> with TickerProviderStateMix
       WayNorthDesktopTransitions.showExperienceDialog<void>(
     context: context,
     barrierLabel: 'Close notification',
-    builder: (ctx) => AlertDialog(
-      backgroundColor: const Color(0xFFFAFAF8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, color: ink)),
-      content: Text(_menuDescription(title), style: const TextStyle(color: grey, height: 1.5)),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Got it', style: TextStyle(color: champagneRoseGold)))],
-    ));
+    builder: (ctx) {
+      final desktop = MediaQuery.sizeOf(ctx).width >= 850;
+      final dialog = AlertDialog(
+        backgroundColor: desktop ? Colors.transparent : const Color(0xFFFAFAF8),
+        elevation: desktop ? 0 : 6,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, color: ink)),
+        content: Text(_menuDescription(title), style: const TextStyle(color: grey, height: 1.5)),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Got it', style: TextStyle(color: champagneRoseGold)))],
+      );
+      if (!desktop) return dialog;
+      return Dialog(backgroundColor: Colors.transparent, elevation: 0,
+        child: _NorthGlass(radius: 26, padding: EdgeInsets.zero,
+          child: ClipRRect(borderRadius: BorderRadius.circular(26), child: dialog)));
+    });
 
   String _menuDescription(String title) => switch (title) {
     'Reading rhythm' => 'Your reading rhythm brings together daily progress, streaks and the next passage in your journey.',
@@ -357,41 +419,57 @@ class _WayNorthHomeState extends State<WayNorthHome> with TickerProviderStateMix
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
     final desktop = constraints.maxWidth >= 850;
-    return Scaffold(
-      body: SafeArea(
-        child: Stack(children: [
-          Positioned.fill(child: desktop ? _desktopDashboard() : _mobileDashboard()),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: EdgeInsets.only(bottom: desktop ? 18 : 10),
-              child: _NavigationDeck(
-                desktop: desktop,
-                selected: desktop ? _desktopNav : _mobileNav,
-                roll: _roll,
-                onTap: (index) {
-                  setState(() {
-                    if (desktop) {
-                      _desktopNav = index;
-                    } else {
-                      _mobileNav = index;
-                    }
-                  });
-                  _animateNav();
+    final dashboardLayers = Stack(
+      children: [
+        Positioned.fill(
+          child: desktop ? _desktopDashboard() : _mobileDashboard(),
+        ),
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: desktop ? 18 : 10),
+            child: _NavigationDeck(
+              desktop: desktop,
+              selected: desktop ? _desktopNav : _mobileNav,
+              roll: _roll,
+              onTap: (index) {
+                setState(() {
                   if (desktop) {
-                    switch (index) {
-                      case 0: _openWorkspace('Journey'); break;
-                      case 1: _openBibleLibrary(); break;
-                      case 2: break;
-                      case 3: _openWorkspace('People'); break;
-                      case 4: _openWorkspace('Profile'); break;
-                    }
+                    _desktopNav = index;
+                  } else {
+                    _mobileNav = index;
                   }
-                },
-              ),
+                });
+                _animateNav();
+                if (desktop) {
+                  switch (index) {
+                    case 0:
+                      _openWorkspace('Journey');
+                      break;
+                    case 1:
+                      _openBibleLibrary();
+                      break;
+                    case 2:
+                      break;
+                    case 3:
+                      _openWorkspace('People');
+                      break;
+                    case 4:
+                      _openWorkspace('Profile');
+                      break;
+                  }
+                }
+              },
             ),
           ),
-        ]),
+        ),
+      ],
+    );
+    return Scaffold(
+      body: SafeArea(
+        child: desktop
+            ? BackdropGroup(child: dashboardLayers)
+            : dashboardLayers,
       ),
     );
   });
@@ -438,7 +516,7 @@ class _WayNorthHomeState extends State<WayNorthHome> with TickerProviderStateMix
             ),
             const SizedBox(width: 10),
             Expanded(
-              flex: 29,
+              flex: 36,
               child: WayNorthDesktopReveal(
                 delay: const Duration(milliseconds: 335),
                 child: WayNorthDesktopHover(
@@ -455,7 +533,7 @@ class _WayNorthHomeState extends State<WayNorthHome> with TickerProviderStateMix
             ),
             const SizedBox(width: 10),
             Expanded(
-              flex: 46,
+              flex: 39,
               child: WayNorthDesktopReveal(
                 delay: const Duration(milliseconds: 385),
                 child: WayNorthDesktopHover(
@@ -500,25 +578,29 @@ class _WayNorthHomeState extends State<WayNorthHome> with TickerProviderStateMix
         child: Padding(
         padding: EdgeInsets.fromLTRB(horizontalInset, 18, horizontalInset, 12),
         child: Column(children: [
-        WayNorthDesktopReveal(
-          delay: Duration.zero, duration: WayNorthMotion.surface,
-          offset: const Offset(0, -.012),
-          child: _TopBar(desktop: true, onProfile: _openCharacterPicker,
-            onSearch: _openScriptureSearch, onMenu: _openHomeMenu,
-            onNotifications: () => _showHomeNotice('Your notifications'))),
+        KeyedSubtree(
+          key: const ValueKey('desktop_fixed_application_header'),
+          child: WayNorthDesktopReveal(
+            delay: Duration.zero, duration: WayNorthMotion.surface,
+            offset: const Offset(0, -.012),
+            child: _TopBar(desktop: true, onProfile: _openCharacterPicker,
+              onSearch: _openScriptureSearch, onMenu: _openHomeMenu,
+              onNotifications: () => _showHomeNotice('Your notifications'))),
+        ),
         const SizedBox(height: 10),
-        const WayNorthDesktopReveal(
-          delay: Duration(milliseconds: 70), duration: WayNorthMotion.surface,
-          child: _DesktopWelcomeBar()),
-        const SizedBox(height: 12),
         Expanded(child: LayoutBuilder(builder: (context, contentViewport) {
           final workspaceHeight = narrowDesktop
               ? 1018.0
               : (contentViewport.maxHeight - 48).clamp(470.0, 610.0).toDouble();
           return SingleChildScrollView(
+            key: const ValueKey('desktop_dashboard_scroll_content'),
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.only(bottom: 146),
             child: Column(children: [
+              const WayNorthDesktopReveal(
+                delay: Duration(milliseconds: 70), duration: WayNorthMotion.surface,
+                child: _DesktopWelcomeBar()),
+              const SizedBox(height: 12),
               WayNorthDesktopReveal(
                 delay: const Duration(milliseconds: 145),
                 duration: WayNorthMotion.hero,
@@ -944,6 +1026,515 @@ class _DesktopWelcomeBarState extends State<_DesktopWelcomeBar> {
   }
 }
 
+
+/// Christian Discovery dashboard feature backed by the frozen WN-0001..WN-0808
+/// offline collection. Recent IDs are persisted so rotations avoid repetition.
+class _ChristianDiscoveryEntry {
+  final String id, category, title, question, fact;
+  final String fullDiscovery, understanding, biblicalConnection, references,
+      additionalScripture, historicalContext, importantNote, researchSources;
+
+  const _ChristianDiscoveryEntry({
+    required this.id, required this.category, required this.title,
+    required this.question, required this.fact, required this.fullDiscovery,
+    required this.understanding, required this.biblicalConnection,
+    required this.references, required this.additionalScripture,
+    required this.historicalContext, required this.importantNote,
+    required this.researchSources,
+  });
+
+  factory _ChristianDiscoveryEntry.fromJson(Map<String, dynamic> json) =>
+      _ChristianDiscoveryEntry(
+        id: json['id'] as String? ?? '',
+        category: json['category'] as String? ?? 'Christian Discovery',
+        title: json['short_title'] as String? ?? '',
+        question: json['dashboard_question'] as String? ?? 'Did you know?',
+        fact: json['dashboard_fact'] as String? ?? '',
+        fullDiscovery: json['full_discovery'] as String? ?? '',
+        understanding: json['understanding_the_discovery'] as String? ?? '',
+        biblicalConnection: json['biblical_connection'] as String? ?? '',
+        references: json['supporting_bible_references'] as String? ?? '',
+        additionalScripture: json['additional_scripture'] as String? ?? '',
+        historicalContext: json['historical_context'] as String? ?? '',
+        importantNote: json['important_note'] as String? ?? '',
+        researchSources: json['research_sources'] as String? ?? '',
+      );
+}
+
+class _ChristianDiscoveryCard extends StatefulWidget {
+  const _ChristianDiscoveryCard();
+
+  @override
+  State<_ChristianDiscoveryCard> createState() => _ChristianDiscoveryCardState();
+}
+
+class _ChristianDiscoveryCardState extends State<_ChristianDiscoveryCard> {
+  static const _assetPath = 'assets/data/christian_discoveries_808.json';
+  static const _historyKey = 'waynorth.discovery.recent.ids';
+  static const _historyLimit = 24;
+  static const _bookmarkKey = 'waynorth.discovery.bookmarked.ids';
+
+  List<_ChristianDiscoveryEntry> _entries = const [];
+  _ChristianDiscoveryEntry? _current;
+  List<String> _recentIds = [];
+  Set<String> _bookmarkedIds = <String>{};
+  bool _loading = true;
+  bool _rotating = false;
+  String? _loadError;
+  final math.Random _random = math.Random();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDiscoveries();
+  }
+
+  Future<void> _loadDiscoveries() async {
+    try {
+      final raw = await rootBundle.loadString(_assetPath);
+      final decoded = jsonDecode(raw) as List<dynamic>;
+      final entries = decoded
+          .map((item) => _ChristianDiscoveryEntry.fromJson(
+              item as Map<String, dynamic>))
+          .where((entry) =>
+              entry.id.isNotEmpty && entry.title.isNotEmpty && entry.fact.isNotEmpty)
+          .toList(growable: false);
+
+      // Validate the frozen sequence before exposing it to the dashboard.
+      final expectedIds = List<String>.generate(
+          808, (index) => 'WN-${(index + 1).toString().padLeft(4, '0')}');
+      if (entries.length != 808 ||
+          !entries.asMap().entries.every(
+              (item) => item.value.id == expectedIds[item.key]) ||
+          entries.any((entry) => entry.category.trim().isEmpty)) {
+        throw const FormatException(
+            'The Christian Discovery collection is incomplete or out of sequence.');
+      }
+
+      final prefs = await SharedPreferences.getInstance();
+      final history = prefs.getStringList(_historyKey) ?? <String>[];
+      final bookmarks = prefs.getStringList(_bookmarkKey) ?? <String>[];
+      final recent = history.where((id) => entries.any((entry) => entry.id == id))
+          .toList(growable: true);
+      final candidates = entries.where((entry) => !recent.contains(entry.id)).toList();
+      final selected = candidates.isNotEmpty
+          ? candidates[_random.nextInt(candidates.length)]
+          : entries[_random.nextInt(entries.length)];
+
+      if (!mounted) return;
+      setState(() {
+        _entries = entries;
+        _recentIds = recent;
+        _bookmarkedIds = bookmarks.where(
+            (id) => entries.any((entry) => entry.id == id)).toSet();
+        _current = selected;
+        _loading = false;
+      });
+      await _remember(selected.id);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loadError = 'Discoveries are temporarily unavailable.';
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _remember(String id) async {
+    final updated = <String>[
+      ..._recentIds.where((recentId) => recentId != id),
+      id,
+    ];
+    if (updated.length > _historyLimit) {
+      updated.removeRange(0, updated.length - _historyLimit);
+    }
+    _recentIds = updated;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_historyKey, updated);
+    } catch (_) {
+      // The discovery still works if device storage is unavailable.
+    }
+  }
+
+  Future<void> _rotate() async {
+    if (_rotating || _entries.length < 2) return;
+    setState(() => _rotating = true);
+    final currentId = _current?.id;
+    final candidates = _entries.where((entry) =>
+        entry.id != currentId && !_recentIds.contains(entry.id)).toList();
+    final fallback = _entries.where((entry) => entry.id != currentId).toList();
+    final pool = candidates.isNotEmpty ? candidates : fallback;
+    if (pool.isEmpty) {
+      if (mounted) setState(() => _rotating = false);
+      return;
+    }
+    final next = pool[_random.nextInt(pool.length)];
+    if (!mounted) return;
+    setState(() {
+      _current = next;
+      _rotating = false;
+    });
+    await _remember(next.id);
+  }
+
+  Future<void> _toggleBookmark(_ChristianDiscoveryEntry entry) async {
+    final next = Set<String>.from(_bookmarkedIds);
+    final wasSaved = next.contains(entry.id);
+    if (wasSaved) {
+      next.remove(entry.id);
+    } else {
+      next.add(entry.id);
+    }
+    setState(() => _bookmarkedIds = next);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_bookmarkKey, next.toList()..sort());
+    } catch (_) {
+      // Keep the in-session action functional if persistence is unavailable.
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(wasSaved ? 'Discovery removed from saved items.' : 'Discovery saved for later.'),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+      ));
+    }
+  }
+
+  Future<void> _openDiscovery() async {
+    final entry = _current;
+    if (entry == null) return;
+    await showDialog<void>(
+      context: context,
+      barrierColor: ink.withOpacity(.26),
+      builder: (dialogContext) => Dialog(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        insetPadding: EdgeInsets.symmetric(
+          horizontal: MediaQuery.sizeOf(dialogContext).width < 600 ? 12 : 22,
+          vertical: MediaQuery.sizeOf(dialogContext).height < 800 ? 12 : 24,
+        ),
+        child: _NorthGlass(
+          radius: 28,
+          padding: EdgeInsets.zero,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: 680,
+              maxHeight: (MediaQuery.sizeOf(dialogContext).height -
+                  (MediaQuery.sizeOf(dialogContext).height < 800 ? 24 : 48))
+                  .clamp(320.0, 700.0),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 22, 20, 16),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 11, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: champagneRoseGoldTint,
+                                  borderRadius: BorderRadius.circular(30),
+                                  border: Border.all(
+                                      color: champagneRoseGold.withOpacity(.30)),
+                                ),
+                                child: Text(entry.category.toUpperCase(),
+                                  style: const TextStyle(fontSize: 9,
+                                    letterSpacing: 1.1, fontWeight: FontWeight.w800,
+                                    color: warmBronze)),
+                              ),
+                              const SizedBox(height: 10),
+                              Text(entry.title,
+                                style: const TextStyle(fontFamily: 'PlayfairDisplay',
+                                  fontSize: 24, height: 1.16,
+                                  fontWeight: FontWeight.w700, color: ink)),
+                              const SizedBox(height: 6),
+                              Text(entry.id,
+                                style: const TextStyle(fontSize: 10,
+                                  letterSpacing: 1.3, fontWeight: FontWeight.w800,
+                                  color: champagneRoseGold)),
+                            ],
+                          ),
+                        ),
+                        Wrap(
+                          spacing: 2,
+                          children: [
+                            IconButton(
+                              tooltip: _bookmarkedIds.contains(entry.id) ? 'Remove bookmark' : 'Save discovery',
+                              onPressed: () => _toggleBookmark(entry),
+                              icon: Icon(
+                                _bookmarkedIds.contains(entry.id)
+                                    ? Icons.bookmark_rounded
+                                    : Icons.bookmark_border_rounded,
+                                color: warmBronze,
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'Close discovery',
+                              onPressed: () => Navigator.of(dialogContext).pop(),
+                              icon: const Icon(Icons.close_rounded, color: ink),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  Divider(height: 1, color: champagneRoseGold.withOpacity(.22)),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _DiscoveryDetailSection(
+                            title: 'THE DISCOVERY',
+                            body: entry.fullDiscovery,
+                            emphasized: true),
+                          _DiscoveryDetailSection(
+                            title: 'UNDERSTANDING THE DISCOVERY',
+                            body: entry.understanding),
+                          _DiscoveryDetailSection(
+                            title: 'BIBLICAL CONNECTION',
+                            body: entry.biblicalConnection),
+                          _DiscoveryDetailSection(
+                            title: 'SUPPORTING BIBLE REFERENCES',
+                            body: entry.references),
+                          _DiscoveryDetailSection(
+                            title: 'ADDITIONAL SCRIPTURE',
+                            body: entry.additionalScripture),
+                          _DiscoveryDetailSection(
+                            title: 'HISTORICAL CONTEXT',
+                            body: entry.historicalContext),
+                          _DiscoveryDetailSection(
+                            title: 'IMPORTANT NOTE',
+                            body: entry.importantNote),
+                          _DiscoveryDetailSection(
+                            title: 'RESEARCH SOURCES',
+                            body: entry.researchSources),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Divider(height: 1, color: champagneRoseGold.withOpacity(.22)),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 8, 18, 10),
+                    child: Row(
+                      children: [
+                        TextButton.icon(
+                          onPressed: () => _toggleBookmark(entry),
+                          icon: Icon(_bookmarkedIds.contains(entry.id)
+                              ? Icons.bookmark_rounded : Icons.bookmark_add_outlined,
+                              size: 17),
+                          label: Text(_bookmarkedIds.contains(entry.id) ? 'SAVED' : 'SAVE'),
+                          style: TextButton.styleFrom(foregroundColor: warmBronze),
+                        ),
+                        const Spacer(),
+                        TextButton.icon(
+                          onPressed: () {
+                            Navigator.of(dialogContext).pop();
+                            _rotate();
+                          },
+                          icon: const Icon(Icons.auto_awesome_rounded, size: 16),
+                          label: const Text('ANOTHER DISCOVERY'),
+                          style: TextButton.styleFrom(foregroundColor: warmBronze),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final entry = _current;
+    if (_loading) {
+      return const Center(
+        child: SizedBox(width: 20, height: 20,
+          child: CircularProgressIndicator(strokeWidth: 2,
+            color: champagneRoseGold)));
+    }
+    if (entry == null) {
+      return Center(
+        child: Text(_loadError ?? 'Discovery unavailable',
+          style: const TextStyle(fontSize: 11, color: grey)));
+    }
+
+    return Semantics(
+      button: true,
+      label: 'Open Christian Discovery ${entry.id}: ${entry.title}',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: _openDiscovery,
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFF8F0E9), Color(0xFFF0E2D7), Color(0xFFF9F5F0)],
+              ),
+              border: Border.all(color: Colors.white.withOpacity(.95), width: 1),
+              boxShadow: [
+                BoxShadow(color: warmBronze.withOpacity(.07),
+                  blurRadius: 14, offset: const Offset(0, 4)),
+              ],
+            ),
+            child: Stack(
+              children: [
+                Positioned(right: -10, top: -18,
+                  child: IgnorePointer(
+                    child: Icon(WayNorthIcons.sparkle, size: 84,
+                      color: champagneRoseGold.withOpacity(.10)))),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(13, 10, 11, 9),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [
+                        Container(width: 5, height: 5,
+                          decoration: const BoxDecoration(
+                            color: warmBronze, shape: BoxShape.circle)),
+                        const SizedBox(width: 6),
+                        Expanded(child: Text(entry.category.toUpperCase(),
+                          maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 7.5, letterSpacing: .85,
+                            fontWeight: FontWeight.w800, color: warmBronze))),
+                        Text(entry.id,
+                          style: TextStyle(fontSize: 7.5, letterSpacing: .7,
+                            fontWeight: FontWeight.w800,
+                            color: ink.withOpacity(.48))),
+                        const SizedBox(width: 2),
+                        SizedBox(width: 23, height: 23,
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            tooltip: 'Browse discovery library',
+                            onPressed: _openLibrary,
+                            icon: const Icon(Icons.library_books_rounded,
+                                size: 13, color: warmBronze),
+                          )),
+                        SizedBox(width: 23, height: 23,
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            tooltip: 'Show another discovery',
+                            onPressed: _rotating ? null : _rotate,
+                            icon: _rotating
+                                ? const SizedBox(width: 11, height: 11,
+                                    child: CircularProgressIndicator(strokeWidth: 1.5,
+                                      color: warmBronze))
+                                : const Icon(Icons.refresh_rounded,
+                                    size: 14, color: warmBronze),
+                          )),
+                      ]),
+                      const SizedBox(height: 6),
+                      Text(entry.title,
+                        maxLines: 2, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontFamily: 'PlayfairDisplay',
+                          fontSize: 13.2, height: 1.13, fontWeight: FontWeight.w700,
+                          color: ink)),
+                      const SizedBox(height: 4),
+                      Expanded(child: Text(entry.fact,
+                        maxLines: 3, overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 9.2, height: 1.28,
+                          fontWeight: FontWeight.w500, color: ink.withOpacity(.82)))),
+                      Row(children: [
+                        const Text('EXPLORE DISCOVERY',
+                          style: TextStyle(fontSize: 7.5, letterSpacing: .8,
+                            fontWeight: FontWeight.w800, color: warmBronze)),
+                        const Spacer(),
+                        Icon(Icons.arrow_forward_rounded, size: 12,
+                          color: warmBronze.withOpacity(.85)),
+                      ]),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DiscoveryDetailSection extends StatelessWidget {
+  final String title;
+  final String body;
+  final bool emphasized;
+  const _DiscoveryDetailSection({
+    required this.title, required this.body, this.emphasized = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (body.trim().isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: const TextStyle(fontSize: 10, letterSpacing: 1.25,
+          fontWeight: FontWeight.w800, color: warmBronze)),
+        const SizedBox(height: 8),
+        if (title == 'RESEARCH SOURCES')
+          _DiscoverySourcesText(body: body.trim())
+        else
+          Text(body.trim(), style: TextStyle(
+            fontFamily: emphasized ? 'DMSans' : null,
+            fontSize: emphasized ? 14 : 12.5, height: 1.62,
+            fontWeight: emphasized ? FontWeight.w500 : FontWeight.w400,
+            color: ink.withOpacity(.92))),
+      ]),
+    );
+  }
+}
+
+\nclass _DiscoverySourcesText extends StatelessWidget {
+  final String body;
+  const _DiscoverySourcesText({required this.body});
+
+  @override
+  Widget build(BuildContext context) {
+    final urlPattern = RegExp(r'https?://[^\s,;<>]+', caseSensitive: false);
+    final matches = urlPattern.allMatches(body).toList();
+    if (matches.isEmpty) {
+      return Text(body, style: TextStyle(fontSize: 12.5, height: 1.62, color: ink.withOpacity(.92)));
+    }
+    final spans = <TextSpan>[];
+    var cursor = 0;
+    for (final match in matches) {
+      if (match.start > cursor) spans.add(TextSpan(text: body.substring(cursor, match.start)));
+      var urlText = match.group(0)!;
+      final trailing = RegExp(r'[.)\]]+$').firstMatch(urlText)?.group(0) ?? '';
+      if (trailing.isNotEmpty) urlText = urlText.substring(0, urlText.length - trailing.length);
+      spans.add(TextSpan(text: urlText, style: const TextStyle(color: warmBronze, decoration: TextDecoration.underline),
+        recognizer: TapGestureRecognizer()..onTap = () async {
+          final uri = Uri.tryParse(urlText);
+          if (uri != null && await canLaunchUrl(uri)) await launchUrl(uri, mode: LaunchMode.externalApplication);
+        }));
+      if (trailing.isNotEmpty) spans.add(TextSpan(text: trailing));
+      cursor = match.end;
+    }
+    if (cursor < body.length) spans.add(TextSpan(text: body.substring(cursor)));
+    return RichText(text: TextSpan(style: TextStyle(fontSize: 12.5, height: 1.62, color: ink.withOpacity(.92)), children: spans));
+  }
+}
+
 class _LivingInsightsStrip extends StatelessWidget {
   final int readingSeconds;
   const _LivingInsightsStrip({required this.readingSeconds});
@@ -965,20 +1556,11 @@ class _LivingInsightsStrip extends StatelessWidget {
           icon: WayNorthIcons.heart, child: const _HeartbeatFlow()))),
       const SizedBox(width: 12),
       Expanded(child: WayNorthDesktopHover(
-        cursor: SystemMouseCursors.basic,
-        child: _InsightPanel(title: 'TODAY’S VERSE',
-          subtitle: 'A moment to carry with you', icon: WayNorthIcons.sparkle,
-          child: const Column(crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text('“The Lord is my shepherd; I shall not want.”', maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontFamily: 'PlayfairDisplay', fontSize: 17,
-                height: 1.2, fontWeight: FontWeight.w700, color: ink)),
-            SizedBox(height: 7),
-            Text('PSALM 23:1  ·  KING JAMES VERSION',
-              style: TextStyle(fontSize: 8, letterSpacing: 1,
-                fontWeight: FontWeight.w800, color: champagneRoseGold)),
-          ])))),
+        cursor: SystemMouseCursors.click,
+        child: _InsightPanel(title: 'DID YOU KNOW?',
+          subtitle: 'Christian Discovery · 808 curated entries',
+          icon: WayNorthIcons.sparkle,
+          child: const _ChristianDiscoveryCard()))),
     ]),
   );
 }
@@ -1029,32 +1611,68 @@ class _SessionChartState extends State<_SessionChart> {
 class _SessionChartPainter extends CustomPainter {
   final double progress;
   _SessionChartPainter(this.progress);
+
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
-    final grid = Paint()..color = ink.withOpacity(.07)..strokeWidth = .7;
-    for (int i = 1; i < 4; i++) {
+    final chartRect = Offset.zero & size;
+    final gridPaint = Paint()
+      ..color = ink.withOpacity(.075)
+      ..strokeWidth = .65;
+    // Airy, understated grid; the chart remains a live-session visualization.
+    for (int i = 1; i <= 3; i++) {
       final y = size.height * i / 4;
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
     }
-    // This sparkline visualises the current live session only; it does not invent historical days.
-    final points = [.82, .80, .78, .76, .74,
+
+    // Keep the original progression and live reading-session progress data.
+    // Curves soften the same values; no historical points or metrics are added.
+    final values = <double>[.82, .80, .78, .76, .74,
       .70 - (progress * .12), .69 - (progress * .22),
       .68 - (progress * .32), .67 - (progress * .42),
       .66 - (progress * .52)];
-    final path = Path();
-    for (int i = 0; i < points.length; i++) {
-      final point = Offset(size.width * i / (points.length - 1),
-        size.height * points[i]);
-      if (i == 0) { path.moveTo(point.dx, point.dy); }
-      else { path.lineTo(point.dx, point.dy); }
+    final points = List<Offset>.generate(values.length, (i) => Offset(
+      size.width * i / (values.length - 1), size.height * values[i]));
+    final linePath = Path()..moveTo(points.first.dx, points.first.dy);
+    for (int i = 0; i < points.length - 1; i++) {
+      final a = points[i];
+      final b = points[i + 1];
+      final dx = (b.dx - a.dx) * .42;
+      linePath.cubicTo(a.dx + dx, a.dy, b.dx - dx, b.dy, b.dx, b.dy);
     }
-    final line = Paint()..color = champagneRoseGold..strokeWidth = 2.2
-      ..style = PaintingStyle.stroke..strokeCap = StrokeCap.round;
-    canvas.drawPath(path, line);
-    final last = Offset(size.width, size.height * points.last);
-    canvas.drawCircle(last, 3.4, Paint()..color = champagneRoseGold);
+    final areaPath = Path.from(linePath)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    final areaPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [champagneRoseGold.withOpacity(.20), champagneRoseGold.withOpacity(.015)],
+      ).createShader(chartRect);
+    canvas.drawPath(areaPath, areaPaint);
+
+    // A subtle ambient halo beneath the clean primary stroke.
+    canvas.drawPath(linePath, Paint()
+      ..color = champagneRoseGold.withOpacity(.17)
+      ..strokeWidth = 6
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
+    final linePaint = Paint()
+      ..shader = const LinearGradient(colors: [warmBronze, champagneRoseGold, softMetallicGold])
+          .createShader(Rect.fromLTWH(0, 0, size.width, size.height))
+      ..strokeWidth = 2.35
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    canvas.drawPath(linePath, linePaint);
+
+    final last = points.last;
+    canvas.drawCircle(last, 5.2, Paint()..color = champagneRoseGold.withOpacity(.13));
+    canvas.drawCircle(last, 3.0, Paint()..color = champagneRoseGold);
+    canvas.drawCircle(last, 1.15, Paint()..color = Colors.white.withOpacity(.92));
   }
+
   @override
   bool shouldRepaint(covariant _SessionChartPainter oldDelegate) =>
       oldDelegate.progress != progress;
@@ -1062,11 +1680,12 @@ class _SessionChartPainter extends CustomPainter {
 
 class _HeartbeatFlow extends StatefulWidget {
   const _HeartbeatFlow();
-  @override State<_HeartbeatFlow> createState()=>_HeartbeatFlowState();
+  @override State<_HeartbeatFlow> createState() => _HeartbeatFlowState();
 }
+
 class _HeartbeatFlowState extends State<_HeartbeatFlow> with SingleTickerProviderStateMixin {
   late final AnimationController _pulse = AnimationController(
-    vsync: this, duration: const Duration(milliseconds: 2600));
+    vsync: this, duration: const Duration(milliseconds: 4200));
   bool _reducedMotion = false;
 
   @override
@@ -1083,36 +1702,222 @@ class _HeartbeatFlowState extends State<_HeartbeatFlow> with SingleTickerProvide
     }
   }
 
-  @override void dispose(){_pulse.dispose();super.dispose();}
-  @override Widget build(BuildContext context)=>AnimatedBuilder(animation:_pulse,builder:(context,_)=>CustomPaint(
-    painter:_HeartbeatPainter(_pulse.value),child:const SizedBox.expand()));
+  @override void dispose() { _pulse.dispose(); super.dispose(); }
+  @override Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _pulse,
+    builder: (context, _) => CustomPaint(
+      painter: _HeartbeatPainter(_pulse.value), child: const SizedBox.expand()));
 }
+
+/// Ambient, illustrative pulse line. It is intentionally not a clinical signal.
 class _HeartbeatPainter extends CustomPainter {
-  final double t; _HeartbeatPainter(this.t);
-  @override void paint(Canvas canvas,Size size){
-    final mid=size.height*.55;final path=Path()..moveTo(0,mid);
-    for(int i=0;i<=160;i++){final x=size.width*i/160;final phase=(i/160*2*math.pi-t*2*math.pi);final envelope=(.18+.82*(.5+.5*math.sin(phase*2.2)));final y=mid-math.sin(phase*5)*2.2*envelope;
-      final spike=math.exp(-math.pow((i/160-.53),2)/.00045)*size.height*.36;
-      path.lineTo(x,y-spike);}
-    canvas.drawPath(path,Paint()..color=champagneRoseGold.withOpacity(.16)..strokeWidth=5..style=PaintingStyle.stroke..maskFilter=const MaskFilter.blur(BlurStyle.normal,4));
-    canvas.drawPath(path,Paint()..color=champagneRoseGold..strokeWidth=1.8..style=PaintingStyle.stroke..strokeCap=StrokeCap.round);
+  final double t;
+  _HeartbeatPainter(this.t);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final mid = size.height * .54;
+    final amplitude = math.max(10.0, size.height * .27);
+    final path = Path();
+    const samples = 240;
+    for (int i = 0; i <= samples; i++) {
+      final xNorm = i / samples;
+      // Several gently shaped pulse motifs create a balanced, flowing rhythm
+      // instead of one disproportionate, needle-like spike in the card center.
+      final phase = (xNorm * 2.35 - t) % 1.0;
+      double gaussian(double center, double width) =>
+          math.exp(-math.pow((phase - center) / width, 2));
+      final softRise = gaussian(.34, .075) * .20;
+      final mainPeak = gaussian(.47, .047) * .78;
+      final trailingPeak = gaussian(.57, .065) * .30;
+      final gentleDip = gaussian(.405, .055) * .16;
+      final ambient = math.sin(xNorm * math.pi * 9 - t * math.pi * 2) * .035;
+      final signal = softRise + mainPeak + trailingPeak - gentleDip + ambient;
+      final y = mid - signal * amplitude;
+      final point = Offset(size.width * xNorm, y);
+      if (i == 0) { path.moveTo(point.dx, point.dy); }
+      else { path.lineTo(point.dx, point.dy); }
+    }
+
+    final bounds = Offset.zero & size;
+    final glow = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: [champagneRoseGold.withOpacity(.04), champagneRoseGold.withOpacity(.22), softMetallicGold.withOpacity(.10)],
+      ).createShader(bounds)
+      ..strokeWidth = 7
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
+    canvas.drawPath(path, glow);
+
+    final stroke = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: [warmBronze, champagneRoseGold, lightChampagne, champagneRoseGold, softMetallicGold],
+        stops: [0, .24, .52, .78, 1],
+      ).createShader(bounds)
+      ..strokeWidth = 2.15
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    canvas.drawPath(path, stroke);
   }
-  @override bool shouldRepaint(covariant _HeartbeatPainter old)=>old.t!=t;
+
+  @override bool shouldRepaint(covariant _HeartbeatPainter old) => old.t != t;
 }
 
 // Desktop reference rebuild: layered, airy surfaces and independently positioned portrait.
 class _NorthGlass extends StatelessWidget {
-  final Widget child; final EdgeInsets padding; final double radius;
+  final Widget child;
+  final EdgeInsets padding;
+  final double radius;
   final Color tint;
-  const _NorthGlass({required this.child,this.padding=const EdgeInsets.all(18),
-    this.radius=22,this.tint=const Color(0xE8FFFFFF)});
-  @override Widget build(BuildContext context)=>ClipRRect(
-    borderRadius:BorderRadius.circular(radius),
-    child:BackdropFilter(filter:ui.ImageFilter.blur(sigmaX:17,sigmaY:17),
-      child:Container(padding:padding,decoration:BoxDecoration(color:tint,
-        borderRadius:BorderRadius.circular(radius),
-        border:Border.all(color:Colors.white.withOpacity(.78),width:1),
-        boxShadow:[BoxShadow(color:ink.withOpacity(.045),blurRadius:22,offset:const Offset(0,7))]),child:child)));
+
+  const _NorthGlass({
+    required this.child,
+    this.padding = const EdgeInsets.all(18),
+    this.radius = _NorthGlassTokens.defaultRadius,
+    this.tint = const Color(0xBFFFFFFF),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final highContrast = MediaQuery.maybeOf(context)?.highContrast ?? false;
+    final materialTint = tint.withOpacity(
+      math.min(tint.opacity, _NorthGlassTokens.maxSurfaceTintOpacity),
+    );
+    final fillTop = highContrast ? .92 : _NorthGlassTokens.surfaceFillTop;
+    final fillBottom = highContrast ? .88 : _NorthGlassTokens.surfaceFillBottom;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        boxShadow: [
+          BoxShadow(
+            color: ink.withOpacity(_NorthGlassTokens.surfaceShadowOpacity),
+            blurRadius: 24,
+            spreadRadius: -5,
+            offset: const Offset(0, 9),
+          ),
+          BoxShadow(
+            color: Colors.white.withOpacity(.34),
+            blurRadius: 1,
+            spreadRadius: 0,
+            offset: const Offset(0, -1),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: BackdropFilter.grouped(
+          enabled: !highContrast,
+          filter: ui.ImageFilter.blur(
+            sigmaX: _NorthGlassTokens.surfaceBlur,
+            sigmaY: _NorthGlassTokens.surfaceBlur,
+          ),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Colors.white.withOpacity(highContrast ? .94 : fillTop),
+                        materialTint.withOpacity(highContrast ? .94 : materialTint.opacity * .82),
+                        materialTint.withOpacity(highContrast ? .92 : materialTint.opacity * .70),
+                        _NorthGlassTokens.warmRefraction.withOpacity(
+                          highContrast ? .88 : fillBottom,
+                        ),
+                      ],
+                      stops: const [0, .24, .72, 1],
+                    ),
+                    border: Border.all(
+                      color: Colors.white.withOpacity(
+                        highContrast ? .98 : _NorthGlassTokens.edgeOpacity,
+                      ),
+                      width: 1,
+                    ),
+                  ),
+                ),
+              ),
+              Padding(padding: padding, child: child),
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: _NorthGlassHighlightPainter(radius: radius),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NorthGlassHighlightPainter extends CustomPainter {
+  final double radius;
+
+  const _NorthGlassHighlightPainter({required this.radius});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final rect = Offset.zero & size;
+    final rrect = RRect.fromRectAndRadius(
+      rect.deflate(.7),
+      Radius.circular(radius),
+    );
+
+    // A restrained specular sweep defines the upper edge without drawing a
+    // second opaque surface over the blurred content.
+    final lowerShade = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Colors.transparent,
+          ink.withOpacity(.035),
+        ],
+      ).createShader(rect);
+    canvas.drawRRect(rrect, lowerShade);
+
+    final topGlow = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.topRight,
+        colors: [
+          Color(0x00FFFFFF),
+          Color(0xDFFFFFFF),
+          Color(0x70FFFFFF),
+          Color(0x00FFFFFF),
+        ],
+        stops: [0, .28, .68, 1],
+      ).createShader(Rect.fromLTWH(0, 0, size.width, math.max(2, size.height * .28)))
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.15;
+    canvas.drawRRect(rrect, topGlow);
+
+    final innerEdge = Paint()
+      ..color = _NorthGlassTokens.coolHighlight.withOpacity(_NorthGlassTokens.innerEdgeOpacity)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = .65;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect.deflate(2.2), Radius.circular(math.max(1, radius - 2))),
+      innerEdge,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _NorthGlassHighlightPainter oldDelegate) =>
+      oldDelegate.radius != radius;
 }
 
 class _NorthStudySurface extends StatelessWidget {
@@ -1415,7 +2220,9 @@ class _NorthDarkSurface extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => MouseRegion(
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    return MouseRegion(
         cursor: SystemMouseCursors.click,
         child: GestureDetector(
           key: const ValueKey('recent_discovery_surface'),
@@ -1440,28 +2247,35 @@ class _NorthDarkSurface extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Stack(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final cardWidth = constraints.maxWidth;
+                  final waveWidth =
+                      (cardWidth * .46).clamp(104.0, 126.0).toDouble();
+                  final waveHeight =
+                      (waveWidth * .76).clamp(78.0, 96.0).toDouble();
+                  final discoveryTextWidth = (cardWidth - waveWidth - 48)
+                      .clamp(78.0, 108.0)
+                      .toDouble();
+                  return Stack(
                 clipBehavior: Clip.hardEdge,
                 children: [
-                  // The existing warm-accent Lottie is now a substantial visual
-                  // accent, anchored to the lower-right so it never competes
-                  // with the discovery title or passage on the left.
+                  // The accent-aware Lottie scales with the card and remains
+                  // clipped to its lower-right visual zone, clear of the text.
                   Positioned(
-                    right: -8,
-                    bottom: -7,
-                    width: 118,
-                    height: 90,
+                    right: 7,
+                    bottom: 5,
+                    width: waveWidth,
+                    height: waveHeight,
                     child: IgnorePointer(
                       child: ExcludeSemantics(
                         child: AnimatedBuilder(
                           animation: animation,
-                          child: Lottie.asset(
+                          child: _accentLottieAsset(
                             'assets/animations/wave_accent.json',
                             key: const ValueKey('recent_discovery_lottie'),
-                            fit: BoxFit.contain,
+                            accent: accent,
                             alignment: Alignment.bottomRight,
-                            repeat: true,
-                            animate: true,
                           ),
                           builder: (context, child) => Opacity(
                             opacity: .88 + animation.value.clamp(0.0, 1.0) * .08,
@@ -1474,7 +2288,7 @@ class _NorthDarkSurface extends StatelessWidget {
                   Positioned(
                     right: 0,
                     bottom: 0,
-                    width: 126,
+                    width: waveWidth + 8,
                     height: 54,
                     child: IgnorePointer(
                       child: DecoratedBox(
@@ -1501,14 +2315,14 @@ class _NorthDarkSurface extends StatelessWidget {
                             Container(
                               width: 19,
                               height: 19,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFFFEEE9),
+                              decoration: BoxDecoration(
+                                color: accent.withOpacity(.13),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 WayNorthIcons.sparkle,
                                 size: 10,
-                                color: champagneRoseGold,
+                                color: accent,
                               ),
                             ),
                             const SizedBox(width: 7),
@@ -1532,17 +2346,17 @@ class _NorthDarkSurface extends StatelessWidget {
                                 color: const Color(0xFFF5F2EF),
                                 borderRadius: BorderRadius.circular(9),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 WayNorthIcons.arrowUpRight,
                                 size: 13,
-                                color: ink,
+                                color: accent,
                               ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 12),
                         SizedBox(
-                          width: 94,
+                          width: discoveryTextWidth,
                           child: AnimatedSwitcher(
                             duration: (MediaQuery.maybeOf(context)?.disableAnimations ?? false)
                                 ? Duration.zero : const Duration(milliseconds: 300),
@@ -1571,8 +2385,8 @@ class _NorthDarkSurface extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        const SizedBox(
-                          width: 94,
+                        SizedBox(
+                          width: discoveryTextWidth,
                           child: Text(
                             'Continue exploring the Word',
                             maxLines: 2,
@@ -1628,11 +2442,14 @@ class _NorthDarkSurface extends StatelessWidget {
                     ),
                   ),
                 ],
+              );
+                },
               ),
             ),
           ),
         ),
       );
+  }
 }
 
 class _NorthCompanionComposition extends StatelessWidget {
@@ -1664,12 +2481,15 @@ class _NorthCompanionComposition extends StatelessWidget {
     final compact = w < 470 || h < 520;
     final reducedMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     final nameSize = compact ? 25.0 : 29.0;
-    final portraitWidth = w * (compact ? .59 : .63);
-    final portraitHeight = h * (compact ? .58 : .63);
-    final waveTop = h * .405;
-    final waveHeight = (h * .205).clamp(88.0, 112.0);
-    final storyBottom = h * .155;
-    final metricHeight = h * .135;
+    // The portrait owns the upper visual zone. Waveform cards begin only
+    // after that zone, so they never sit across the character artwork.
+    final portraitWidth = w * (compact ? .57 : .61);
+    final portraitHeight = h * (compact ? .36 : .42);
+    final portraitTop = h * (compact ? .09 : .07);
+    final waveTop = h * (compact ? .47 : .52);
+    final waveHeight = (h * .13).clamp(68.0, 82.0);
+    final storyBottom = h * .08;
+    final metricHeight = h * .12;
 
     Widget wavePanel({
       required String title,
@@ -1681,7 +2501,7 @@ class _NorthCompanionComposition extends StatelessWidget {
     }) => _NorthGlass(
       radius: 16,
       padding: const EdgeInsets.fromLTRB(11, 9, 11, 8),
-      tint: const Color(0xF2FFFFFF),
+      tint: const Color(0xBFFFFFFF),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1711,7 +2531,7 @@ class _NorthCompanionComposition extends StatelessWidget {
       ),
     );
 
-    return Stack(clipBehavior: Clip.none, children: [
+    return Stack(key: const ValueKey('companion_glass_composition'), clipBehavior: Clip.none, children: [
       // A restrained editorial heading anchors the column while the portrait
       // remains an independent cut-out, never enclosed in a card or avatar.
       Positioned(
@@ -1757,7 +2577,7 @@ class _NorthCompanionComposition extends StatelessWidget {
 
       if (character != null)
         Positioned(
-          right: -w * .015, top: h * .105,
+          right: -w * .015, top: portraitTop,
           width: portraitWidth, height: portraitHeight,
           child: AnimatedBuilder(
             animation: Listenable.merge([portrait, interaction]),
@@ -1828,22 +2648,40 @@ class _NorthCompanionComposition extends StatelessWidget {
               final painted = Color.lerp(ink, champagneRoseGold, isLoved ? t : 1 - t) ?? ink;
               return Transform.scale(
                 scale: 1 + math.sin(t * math.pi) * .18,
-                child: Material(
-                  color: Colors.white.withOpacity(.95),
-                  shape: const CircleBorder(),
-                  child: InkWell(
-                    onTap: onLove, customBorder: const CircleBorder(),
-                    child: Container(width: 31, height: 31,
-                      decoration: BoxDecoration(shape: BoxShape.circle,
-                        border: Border.all(color: isLoved
-                          ? champagneRoseGold.withOpacity(.35) : const Color(0xFFECECE9))),
-                      child: Center(child: WayNorthAnimatedIcon(
+                child: ClipOval(
+                  child: BackdropFilter.grouped(
+                    filter: ui.ImageFilter.blur(
+                      sigmaX: _NorthGlassTokens.microBlur,
+                      sigmaY: _NorthGlassTokens.microBlur,
+                    ),
+                    child: Material(
+                      color: Colors.white.withOpacity(.42),
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        onTap: onLove, customBorder: const CircleBorder(),
+                        child: Container(width: 31, height: 31,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                Colors.white.withOpacity(.72),
+                                Colors.white.withOpacity(.22),
+                              ],
+                            ),
+                            border: Border.all(color: isLoved
+                              ? champagneRoseGold.withOpacity(.65)
+                              : Colors.white.withOpacity(.88))),
+                          child: Center(child: WayNorthAnimatedIcon(
                         icon: isLoved ? WayNorthIcons.heartFill : WayNorthIcons.heart,
                         stateKey: isLoved,
                         size: 15,
                         color: painted,
                         reducedMotion: MediaQuery.maybeOf(context)?.disableAnimations ?? false,
                       )),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -1851,7 +2689,7 @@ class _NorthCompanionComposition extends StatelessWidget {
             },
           ),
           const SizedBox(width: 6),
-          _smallCircle(WayNorthIcons.dotsThree),
+          _companionSmallCircle(WayNorthIcons.dotsThree),
         ]),
       ),
 
@@ -1860,7 +2698,9 @@ class _NorthCompanionComposition extends StatelessWidget {
       // and Scripture context; neither graphic represents invented data.
       Positioned(
         left: 0, right: 0, top: waveTop, height: waveHeight,
-        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        child: KeyedSubtree(
+          key: const ValueKey('companion_waveform_cards'),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(child: wavePanel(
             title: 'LIFE & LEGACY',
             descriptor: 'A life remembered in Scripture',
@@ -1876,17 +2716,18 @@ class _NorthCompanionComposition extends StatelessWidget {
               ? 'Related catalogue reference'
               : 'Explore the character’s biblical setting',
             phase: 2.1, amplitude: .78, variant: 1)),
-        ]),
+          ]),
+        ),
       ),
 
-      // The story card sits below the waveform pair, overlapping only the
-      // lower portrait silhouette and retaining the original Explore action.
+      // The story card follows the waveform pair with a clear visual gap,
+      // retaining the original Explore action and leaving the portrait unobscured.
       Positioned(
         left: 0, right: 0, bottom: storyBottom + metricHeight + 9,
         child: _NorthGlass(
           radius: 17,
           padding: const EdgeInsets.fromLTRB(13, 9, 13, 9),
-          tint: const Color(0xF0FFFFFF),
+          tint: const Color(0xBFFFFFFF),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [
@@ -1919,20 +2760,49 @@ class _NorthCompanionComposition extends StatelessWidget {
       // it is decorative and does not imply measured spiritual progress.
       Positioned(
         left: 0, top: h * .345,
-        child: IgnorePointer(child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-          decoration: BoxDecoration(color: ink.withOpacity(.94),
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [BoxShadow(color: ink.withOpacity(.12),
-              blurRadius: 12, offset: const Offset(0, 4))]),
-          child: const Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(WayNorthIcons.sparkle, size: 10, color: white),
-            SizedBox(width: 5),
-            Text('COMPANION SELECTED', style: TextStyle(
-              fontFamily: 'OpenSans', fontSize: 7,
-              letterSpacing: .45, fontWeight: FontWeight.w700, color: white)),
-          ]),
-        )),
+        child: IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(color: ink.withOpacity(.16),
+                  blurRadius: 14, offset: const Offset(0, 5)),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: BackdropFilter.grouped(
+                filter: ui.ImageFilter.blur(
+                  sigmaX: _NorthGlassTokens.microBlur,
+                  sigmaY: _NorthGlassTokens.microBlur,
+                ),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        ink.withOpacity(.82),
+                        deepTaupe.withOpacity(.76),
+                        const Color(0xFF554139).withOpacity(.84),
+                      ],
+                    ),
+                    border: Border.all(color: Colors.white.withOpacity(.46)),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(WayNorthIcons.sparkle, size: 10, color: white),
+                    SizedBox(width: 5),
+                    Text('COMPANION SELECTED', style: TextStyle(
+                      fontFamily: 'OpenSans', fontSize: 7,
+                      letterSpacing: .45, fontWeight: FontWeight.w700, color: white)),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
 
       // Transparent metric surfaces carry only catalogue and Bible facts.
@@ -1942,7 +2812,7 @@ class _NorthCompanionComposition extends StatelessWidget {
           Expanded(child: _NorthGlass(
             radius: 16,
             padding: const EdgeInsets.fromLTRB(12, 8, 10, 7),
-            tint: const Color(0xF2FFFFFF),
+            tint: const Color(0xBFFFFFFF),
             child: Row(children: [
               Container(width: 30, height: 30,
                 decoration: BoxDecoration(color: champagneRoseGold.withOpacity(.10),
@@ -1970,7 +2840,7 @@ class _NorthCompanionComposition extends StatelessWidget {
           Expanded(child: _NorthGlass(
             radius: 16,
             padding: const EdgeInsets.fromLTRB(12, 8, 10, 7),
-            tint: const Color(0xF2FFFFFF),
+            tint: const Color(0xBFFFFFFF),
             child: Row(children: [
               Container(width: 30, height: 30,
                 decoration: BoxDecoration(color: const Color(0xFF8B9B83)
@@ -2000,8 +2870,23 @@ class _NorthCompanionComposition extends StatelessWidget {
 }
 
 class _NorthPill extends StatelessWidget {
-  final IconData icon; final String text; const _NorthPill({required this.icon,required this.text});
-  @override Widget build(BuildContext context)=>Container(padding:const EdgeInsets.symmetric(horizontal:9,vertical:6),decoration:BoxDecoration(color:Colors.white.withOpacity(.72),borderRadius:BorderRadius.circular(20),border:Border.all(color:Colors.white)),child:Row(mainAxisSize:MainAxisSize.min,children:[Icon(icon,size:10,color:grey),const SizedBox(width:4),Text(text,style:const TextStyle(fontSize:7,color:ink,fontWeight:FontWeight.w600))]));
+  final IconData icon;
+  final String text;
+
+  const _NorthPill({required this.icon, required this.text});
+
+  @override
+  Widget build(BuildContext context) => _NorthGlass(
+    radius: 20,
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+    tint: const Color(0xAFFFFFFF),
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(icon, size: 10, color: grey),
+      const SizedBox(width: 4),
+      Text(text, style: const TextStyle(
+        fontSize: 7, color: ink, fontWeight: FontWeight.w600)),
+    ]),
+  );
 }
 
 class NorthDotWavePainter extends CustomPainter {
@@ -2132,10 +3017,15 @@ class _TopBarState extends State<_TopBar> with SingleTickerProviderStateMixin {
     });
   }
   @override void dispose() { _ambientBell?.cancel(); _bell.dispose(); super.dispose(); }
-  @override Widget build(BuildContext context) => Row(children:[
+  @override Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    return Row(children:[
     SizedBox(width:widget.desktop?38:34,height:widget.desktop?38:34,
-      child:Lottie.asset('assets/animations/church_accent.json',
-        fit:BoxFit.contain,repeat:true)),
+      child:_accentLottieAsset(
+        'assets/animations/church_accent.json',
+        key: const ValueKey('topbar_accent_lottie'),
+        accent: accent,
+      )),
     const SizedBox(width:8),
     const Text('WAY/NORTH',style:TextStyle(fontSize:12,
       fontWeight:FontWeight.w800,letterSpacing:1.2,color:ink)),
@@ -2167,6 +3057,7 @@ class _TopBarState extends State<_TopBar> with SingleTickerProviderStateMixin {
           boxShadow:[BoxShadow(color:ink.withOpacity(.07),blurRadius:12,offset:const Offset(0,3))]),
         child:const Center(child:Icon(WayNorthIcons.userCircle,size:25,color:ink))))),
   ]);
+  }
 }
 
 class _PremiumTopButton extends StatefulWidget {
@@ -2230,10 +3121,12 @@ class _ScriptureSearchLayerState extends State<_ScriptureSearchLayer> {
   @override Widget build(BuildContext context)=>Center(child:Material(color:Colors.transparent,
     child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:650,maxHeight:690),
       child:Container(margin:const EdgeInsets.all(22),decoration:BoxDecoration(
-        color:const Color(0xFFF9F9F7).withOpacity(.97),borderRadius:BorderRadius.circular(28),
+        color:const Color(0xFFF9F9F7).withOpacity(MediaQuery.sizeOf(context).width >= 850 ? .78 : .97),borderRadius:BorderRadius.circular(28),
         border:Border.all(color:white.withOpacity(.9),width:1.3),
         boxShadow:[BoxShadow(color:ink.withOpacity(.2),blurRadius:55,offset:const Offset(0,24))]),
-        child:Column(mainAxisSize:MainAxisSize.min,children:[
+        child:ClipRRect(borderRadius:BorderRadius.circular(28),child:BackdropFilter(
+          filter:ui.ImageFilter.blur(sigmaX:MediaQuery.sizeOf(context).width >= 850 ? 18 : 0,sigmaY:MediaQuery.sizeOf(context).width >= 850 ? 18 : 0),
+          child:Column(mainAxisSize:MainAxisSize.min,children:[
           Padding(padding:const EdgeInsets.fromLTRB(24,22,18,16),child:Row(children:[
             Container(width:42,height:42,decoration:BoxDecoration(color:champagneRoseGoldTint,borderRadius:BorderRadius.circular(14)),
               child:const Icon(WayNorthIcons.bookOpen,color:champagneRoseGold,size:21)),
@@ -2294,7 +3187,7 @@ class _ScriptureSearchLayerState extends State<_ScriptureSearchLayer> {
             const Expanded(child:Text('Quick index · KJV sample passages',style:TextStyle(fontSize:9,color:grey))),
             TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Close',style:TextStyle(color:champagneRoseGold))),
           ])),
-        ]),
+        ])),
       ),
     )));
   void _openResult(String reference) { Navigator.pop(context); widget.onOpenPassage(reference); }
@@ -2344,10 +3237,12 @@ class _WayNorthCommandMenu extends StatelessWidget {
   }
   @override Widget build(BuildContext context)=>Dialog(backgroundColor:Colors.transparent,
     elevation:0,insetPadding:const EdgeInsets.symmetric(horizontal:22,vertical:24),
-    child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:390),child:Container(
+    child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:390),child:ClipRRect(
+      borderRadius:BorderRadius.circular(25),child:BackdropFilter(
+      filter:ui.ImageFilter.blur(sigmaX:18,sigmaY:18),child:Container(
       padding:const EdgeInsets.fromLTRB(15,16,15,14),decoration:BoxDecoration(
-        color:const Color(0xFFF9F9F7),borderRadius:BorderRadius.circular(25),
-        border:Border.all(color:white,width:1.2),boxShadow:[BoxShadow(color:ink.withOpacity(.2),blurRadius:40,offset:const Offset(0,18))]),
+        color:const Color(0xFFF9F9F7).withOpacity(.78),borderRadius:BorderRadius.circular(25),
+        border:Border.all(color:white.withOpacity(.88),width:1.2),boxShadow:[BoxShadow(color:ink.withOpacity(.2),blurRadius:40,offset:const Offset(0,18))]),
       child:Column(mainAxisSize:MainAxisSize.min,children:[
         Padding(padding:const EdgeInsets.fromLTRB(7,2,5,13),child:Row(children:[
           Container(width:38,height:38,decoration:BoxDecoration(color:ink,borderRadius:BorderRadius.circular(13)),
@@ -2374,7 +3269,7 @@ class _WayNorthCommandMenu extends StatelessWidget {
           TextButton(onPressed:()=>onSelect('Help & guidance'),child:const Text('Help',style:TextStyle(fontSize:10,color:champagneRoseGold))),
         ])),
       ]),
-    )));
+    )))));
 }
 class _MenuEntry extends StatefulWidget {
   final IconData icon;final String title,subtitle;final VoidCallback onTap;
@@ -3359,9 +4254,44 @@ class _ResumeCard extends StatelessWidget {
     ]));
 }
 
-Widget _smallCircle(IconData icon)=>Container(width:25,height:25,
-  decoration:const BoxDecoration(color:Color(0xFFF5F5F3),shape:BoxShape.circle),
-  child:Icon(icon,size:13,color:grey));
+Widget _companionSmallCircle(IconData icon) => ClipOval(
+  child: BackdropFilter.grouped(
+    filter: ui.ImageFilter.blur(
+      sigmaX: _NorthGlassTokens.microBlur,
+      sigmaY: _NorthGlassTokens.microBlur,
+    ),
+    child: Container(
+      width: 25,
+      height: 25,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withOpacity(.72),
+            Colors.white.withOpacity(.30),
+          ],
+        ),
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white.withOpacity(.88)),
+        boxShadow: [
+          BoxShadow(color: ink.withOpacity(.07), blurRadius: 9, offset: const Offset(0, 3)),
+        ],
+      ),
+      child: Icon(icon, size: 13, color: grey),
+    ),
+  ),
+);
+
+Widget _smallCircle(IconData icon) => Container(
+  width: 25,
+  height: 25,
+  decoration: const BoxDecoration(
+    color: Color(0xFFF5F5F3),
+    shape: BoxShape.circle,
+  ),
+  child: Icon(icon, size: 13, color: grey),
+);
 
 class _NavigationDeck extends StatelessWidget {
   final bool desktop; final int selected; final AnimationController roll;
@@ -3446,31 +4376,42 @@ class _CurvedDesktopDock extends StatelessWidget {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                // The platform is a real translucent surface: the clipped
-                // backdrop blur sits above a softly elevated, curved shell.
+                // The blur now samples the dashboard directly. The old
+                // implementation painted an opaque dome before BackdropFilter,
+                // which blurred its own shell instead of the moving content.
                 Positioned.fill(
-                  child: CustomPaint(
-                    painter: _DockDomePainter(),
-                    child: ClipPath(
-                      clipper: _DockDomeClipper(),
-                      child: BackdropFilter(
-                        filter: ui.ImageFilter.blur(sigmaX: 13, sigmaY: 13),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Colors.white.withOpacity(.43),
-                                const Color(0xFFF8F7F5).withOpacity(.70),
-                                const Color(0xFFECEAE7).withOpacity(.60),
-                              ],
-                              stops: const [0, .48, 1],
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      CustomPaint(painter: _DockDomeShadowPainter()),
+                      ClipPath(
+                        key: const ValueKey('desktop_navigation_glass_material'),
+                        clipper: _DockDomeClipper(),
+                        child: BackdropFilter.grouped(
+                          filter: ui.ImageFilter.blur(
+                            sigmaX: _NorthGlassTokens.navigationBlur,
+                            sigmaY: _NorthGlassTokens.navigationBlur,
+                          ),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Colors.white.withOpacity(.28),
+                                  const Color(0xFFF8F7F5).withOpacity(.36),
+                                  _NorthGlassTokens.warmRefraction.withOpacity(.30),
+                                ],
+                                stops: const [0, .46, 1],
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
+                      IgnorePointer(
+                        child: CustomPaint(foregroundPainter: _DockDomePainter()),
+                      ),
+                    ],
                   ),
                 ),
                 ...List.generate(entries.length, (slot) {
@@ -3612,14 +4553,27 @@ class _DesktopDockButtonState extends State<_DesktopDockButton> {
                 height: diameter,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: selected
-                      ? deepTaupe
-                      : Colors.white.withOpacity(_hovered ? .98 : .88),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: selected
+                        ? [
+                            const Color(0xFF947565).withOpacity(.96),
+                            deepTaupe.withOpacity(.88),
+                            const Color(0xFF60483E).withOpacity(.92),
+                          ]
+                        : [
+                            Colors.white.withOpacity(_hovered ? .56 : .30),
+                            Colors.white.withOpacity(_hovered ? .34 : .14),
+                          ],
+                  ),
                   border: Border.all(
                     color: selected
-                        ? Colors.white.withOpacity(.94)
-                        : (_focused ? champagneRoseGold.withOpacity(.82) : const Color(0xFFFFFFFF).withOpacity(.98)),
-                    width: _focused ? 2.0 : (selected ? 1.5 : 1.2),
+                        ? Colors.white.withOpacity(.92)
+                        : (_focused
+                            ? champagneRoseGold.withOpacity(.92)
+                            : Colors.white.withOpacity(_hovered ? .88 : .62)),
+                    width: _focused ? 2.0 : (selected ? 1.5 : 1.0),
                   ),
                   boxShadow: [
                     BoxShadow(
@@ -3677,56 +4631,75 @@ class _DockDomeClipper extends CustomClipper<Path> {
   bool shouldReclip(covariant _DockDomeClipper oldClipper) => false;
 }
 
+class _DockDomeShadowPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final path = _DockDomeClipper().getClip(size);
+    canvas.drawShadow(
+      path,
+      ink.withOpacity(_NorthGlassTokens.navigationShadowOpacity),
+      23,
+      true,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _DockDomeShadowPainter oldDelegate) => false;
+}
+
 class _DockDomePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
     final path = _DockDomeClipper().getClip(size);
-    canvas.drawShadow(path, const Color(0xFF403832).withOpacity(.22), 19, true);
 
-    final fill = Paint()
+    // Fine outer rim and a moving-light impression from a fixed, soft
+    // specular gradient. The painter is foreground-only; it never blocks blur.
+    final edge = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.05
       ..shader = const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
+        begin: Alignment.topLeft,
+        end: Alignment.topRight,
         colors: [
-          Color(0xDFFFFFFF),
-          Color(0xCFFFFFFF),
-          Color(0xBFEDEAE6),
+          Color(0x70FFFFFF),
+          _NorthGlassTokens.coolHighlight,
+          _NorthGlassTokens.rimHighlight,
+          Color(0x55FFFFFF),
         ],
-        stops: [0, .48, 1],
+        stops: [0, .30, .68, 1],
       ).createShader(Offset.zero & size);
-    canvas.drawPath(path, fill);
+    canvas.drawPath(path, edge);
 
-    // A narrow upper glint gives the glass dome a readable curved silhouette.
-    final highlight = Path()
+    final topGlint = Path()
       ..moveTo(2, 55)
       ..quadraticBezierTo(size.width * .5, 0, size.width - 2, 55);
     canvas.drawPath(
-      highlight,
+      topGlint,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.15
+        ..strokeWidth = 1.45
+        ..strokeCap = StrokeCap.round
         ..shader = const LinearGradient(
-          colors: [Color(0x00FFFFFF), Color(0xFFFFFFFF), Color(0x00FFFFFF)],
+          colors: [
+            Color(0x00FFFFFF),
+            _NorthGlassTokens.coolHighlight,
+            _NorthGlassTokens.softHighlight,
+            Color(0x00FFFFFF),
+          ],
         ).createShader(Offset.zero & size),
     );
-    canvas.drawPath(
-      path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = Colors.white.withOpacity(.82),
-    );
 
-    // Soft inner shade along the lower rim separates the platform from the page.
     final lowerRim = Path()
-      ..moveTo(1, size.height - 19)
-      ..quadraticBezierTo(size.width * .5, size.height + 1, size.width - 1, size.height - 19);
+      ..moveTo(3, size.height - 18)
+      ..quadraticBezierTo(size.width * .5, size.height + 1, size.width - 3, size.height - 18);
     canvas.drawPath(
       lowerRim,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
-        ..color = const Color(0xFF8F8982).withOpacity(.16),
+        ..color = const Color(0xFF76685E).withOpacity(.18),
     );
   }
 
