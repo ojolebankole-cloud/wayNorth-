@@ -2614,7 +2614,7 @@ class _NorthCompanionComposition extends StatelessWidget {
     final portraitWidth = w * (compact ? .57 : .61);
     final portraitHeight = h * (compact ? .36 : .42);
     final portraitTop = h * (compact ? .09 : .07);
-    final waveTop = h * (compact ? .47 : .52);
+    final waveTop = h * (compact ? .47 : .52) + 12.0;
     final waveHeight = (h * .13).clamp(68.0, 82.0);
     final storyBottom = h * .08;
     final metricHeight = h * .12;
