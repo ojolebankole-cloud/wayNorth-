@@ -3796,6 +3796,7 @@ class _LibraryCard extends StatelessWidget {
           ],
         ),
         child: LayoutBuilder(builder: (context, box) {
+          final compact = box.maxHeight < 180;
           final globeSize = math.min(box.maxHeight * 1.16, box.maxWidth * .76);
           return Stack(clipBehavior: Clip.hardEdge, children: [
             // A soft highlight keeps the accent surface dimensional without
@@ -3865,7 +3866,7 @@ class _LibraryCard extends StatelessWidget {
               )),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(17, 14, 16, 12),
+              padding: EdgeInsets.fromLTRB(17, compact ? 9 : 14, 16, compact ? 7 : 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -3896,13 +3897,13 @@ class _LibraryCard extends StatelessWidget {
                       ),
                     ),
                   ]),
-                  const Spacer(),
-                  const Text('The world,', style: TextStyle(fontFamily: 'PlayfairDisplay', fontSize: 22, height: 1, fontWeight: FontWeight.w600, color: white, letterSpacing: -.5)),
-                  const Text('beautifully made.', style: TextStyle(fontFamily: 'PlayfairDisplay', fontSize: 22, height: 1.12, fontWeight: FontWeight.w600, color: white, letterSpacing: -.5)),
-                  const SizedBox(height: 6),
+                  if (compact) const SizedBox(height: 3) else const Spacer(),
+                  Text('The world,', style: TextStyle(fontFamily: 'PlayfairDisplay', fontSize: compact ? 18 : 22, height: 1, fontWeight: FontWeight.w600, color: white, letterSpacing: -.5)),
+                  Text('beautifully made.', style: TextStyle(fontFamily: 'PlayfairDisplay', fontSize: compact ? 18 : 22, height: 1.08, fontWeight: FontWeight.w600, color: white, letterSpacing: -.5)),
+                  SizedBox(height: compact ? 3 : 6),
                   const SizedBox(width: 220, child: Text('Explore continents, oceans and the remarkable world described throughout Scripture.', maxLines: 2, overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 8, height: 1.35, color: Color(0xFFFFF8F3)))),
-                  const SizedBox(height: 9),
+                  SizedBox(height: compact ? 4 : 9),
                   Row(mainAxisSize: MainAxisSize.min, children: [
                     _globeTag('7 continents'),
                     const SizedBox(width: 5),
