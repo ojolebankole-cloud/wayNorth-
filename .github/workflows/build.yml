@@ -28,7 +28,7 @@ jobs:
           channel: stable
           cache: true
       - name: Generate platform folders
-        run: flutter create --platforms=android,ios,web,windows .
+        run: flutter create --platforms=android,ios,web .
       - name: Apply and verify WAY/NORTH platform icons
         run: python scripts/apply_platform_icons.py --platform all
       - name: Resolve packages
