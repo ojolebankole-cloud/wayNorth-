@@ -8,7 +8,9 @@ import 'package:waynorth_home_experience/main.dart';
 Future<void> _enterDashboard(WidgetTester tester, Size size) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues({
+    'waynorth_onboarding_welcome_completed_v1': true,
+  });
   await tester.pumpWidget(const WayNorthApp());
   await tester.pump();
 

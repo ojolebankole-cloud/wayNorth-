@@ -6,7 +6,9 @@ import 'package:waynorth_home_experience/main.dart';
 import 'package:waynorth_home_experience/core/waynorth_icons.dart';
 
 Future<void> _pumpDashboard(WidgetTester tester) async {
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues({
+    'waynorth_onboarding_welcome_completed_v1': true,
+  });
   await tester.pumpWidget(const WayNorthApp());
   await tester.pump();
 
