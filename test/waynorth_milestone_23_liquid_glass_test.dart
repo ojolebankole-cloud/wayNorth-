@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import 'package:waynorth_home_experience/main.dart';
 Future<void> _enterDashboard(WidgetTester tester, Size size) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
+  SharedPreferences.setMockInitialValues({});
   await tester.pumpWidget(const WayNorthApp());
   await tester.pump();
 
