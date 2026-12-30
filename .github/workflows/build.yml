@@ -29,8 +29,11 @@ jobs:
           cache: true
       - name: Generate platform folders
         run: flutter create --platforms=android,ios,web .
-      - name: Apply and verify WAY/NORTH platform icons
-        run: python scripts/apply_platform_icons.py --platform all
+      - name: Apply and verify WAY/NORTH mobile platform icons
+        run: |
+          python scripts/apply_platform_icons.py --platform android
+          python scripts/apply_platform_icons.py --platform ios
+          python scripts/apply_platform_icons.py --platform web
       - name: Resolve packages
         run: flutter pub get
       - name: Analyze Dart source
