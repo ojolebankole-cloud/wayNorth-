@@ -16,10 +16,15 @@ import 'daily_scripture/daily_scripture_hero.dart';
 import 'core/motion/waynorth_motion.dart';
 import 'core/motion/waynorth_desktop_transitions.dart';
 import 'widgets/waynorth_desktop_motion.dart';
-import 'welcome/waynorth_welcome_screen.dart';
-import 'launch/waynorth_logo_splash.dart';
+import 'launch/waynorth_launch_experience.dart';
 
-void main() => runApp(const WayNorthApp());
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Use Android's edge-to-edge system UI so the app surface can paint behind
+  // the transparent status bar, matching the native ChatGPT-style layout.
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  runApp(const WayNorthApp());
+}
 
 const Color ink = Color(0xFF795D50); // Deep Taupe — replaces near-black UI ink
 const Color grey = Color(0xFF858585);
@@ -70,7 +75,19 @@ class WayNorthApp extends StatelessWidget {
       ).copyWith(primary: champagneRoseGold),
       fontFamily: 'Manrope',
     ),
-    home: WayNorthLogoSplash(dashboardBuilder: (_) => const WayNorthHome()),
+    darkTheme: ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      scaffoldBackgroundColor: const Color(0xFF171513),
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: champagneRoseGold,
+        brightness: Brightness.dark,
+        surface: const Color(0xFF211E1B),
+      ).copyWith(primary: champagneRoseGold),
+      fontFamily: 'Manrope',
+    ),
+    themeMode: ThemeMode.system,
+    home: WayNorthLaunchExperience(dashboardBuilder: (_) => const WayNorthHome()),
   );
 }
 
@@ -468,7 +485,11 @@ class _WayNorthHomeState extends State<WayNorthHome> with TickerProviderStateMix
       ],
     );
     return Scaffold(
+      // Mobile content is edge-to-edge: it paints beneath the transparent
+      // status bar. Keep the bottom inset so navigation controls clear the
+      // system gesture area. Desktop retains its conventional safe bounds.
       body: SafeArea(
+        top: desktop,
         child: desktop
             ? BackdropGroup(child: dashboardLayers)
             : dashboardLayers,

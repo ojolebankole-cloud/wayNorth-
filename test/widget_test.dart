@@ -12,11 +12,11 @@ Future<void> _pumpDashboard(WidgetTester tester) async {
   await tester.pumpWidget(const WayNorthApp());
   await tester.pump();
 
-  // Allow the logo splash and its transition to finish.
-  await tester.pump(const Duration(milliseconds: 4300));
-  await tester.pump(const Duration(milliseconds: 650));
+  // The unified launch experience is ready without a splash-to-welcome route.
+  await tester.pump(const Duration(milliseconds: 1700));
+  await tester.pump(const Duration(milliseconds: 900));
 
-  // Enter the real dashboard through the welcome screen.
+  // Enter the real dashboard directly from the launch experience.
   await tester.tap(find.text('Skip'));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 700));
