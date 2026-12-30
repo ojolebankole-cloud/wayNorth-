@@ -27,6 +27,7 @@ flutter:
     - assets/data/christian_discoveries_808.json
     - assets/animations/
     - assets/brand/
+    - assets/brand/animated_mark/
     - assets/video/
     - assets/video/onboarding_welcome/
     - assets/images/welcome/
