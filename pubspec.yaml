@@ -28,6 +28,7 @@ flutter:
     - assets/animations/
     - assets/brand/
     - assets/video/
+    - assets/video/onboarding_welcome/
     - assets/images/welcome/
     - assets/images/earth_globe.webp
     - assets/images/earth_globe_reference.png

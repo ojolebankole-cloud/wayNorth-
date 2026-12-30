@@ -88,31 +88,6 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  windows:
-    name: Build Windows Desktop
-    needs: verify
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-      - run: flutter create --platforms=windows .
-      - name: Apply Windows executable icon
-        run: python scripts/apply_platform_icons.py --platform windows
-      - run: flutter pub get
-      - run: flutter build windows --release
-      - name: Package Windows build
-        shell: pwsh
-        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath waynorth-windows-release.zip
-      - uses: actions/upload-artifact@v4
-        with:
-          name: waynorth-windows-release
-          path: waynorth-windows-release.zip
-          if-no-files-found: error
-          retention-days: 14
-
   ios:
     name: Build iOS (unsigned)
     needs: verify

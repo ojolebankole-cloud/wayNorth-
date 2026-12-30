@@ -17,6 +17,7 @@ import 'core/motion/waynorth_motion.dart';
 import 'core/motion/waynorth_desktop_transitions.dart';
 import 'widgets/waynorth_desktop_motion.dart';
 import 'welcome/waynorth_welcome_screen.dart';
+import 'launch/waynorth_logo_splash.dart';
 
 void main() => runApp(const WayNorthApp());
 
@@ -69,7 +70,7 @@ class WayNorthApp extends StatelessWidget {
       ).copyWith(primary: champagneRoseGold),
       fontFamily: 'Manrope',
     ),
-    home: WayNorthWelcomeScreen(dashboardBuilder: (_) => const WayNorthHome()),
+    home: WayNorthLogoSplash(dashboardBuilder: (_) => const WayNorthHome()),
   );
 }
 
