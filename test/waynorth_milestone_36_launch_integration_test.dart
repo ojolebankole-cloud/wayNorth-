@@ -84,7 +84,7 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pump();
     expect(find.text('GROW AT YOUR OWN PACE'), findsOneWidget);
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.text('Enter WAY/NORTH'));
     await tester.pumpAndSettle();
     expect(find.text('Dashboard'), findsOneWidget);
   });

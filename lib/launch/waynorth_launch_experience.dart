@@ -159,7 +159,7 @@ class _WayNorthLaunchExperienceState extends State<WayNorthLaunchExperience>
       child: Scaffold(
         backgroundColor: background,
         body: LayoutBuilder(builder: (context, constraints) {
-          final compact = constraints.maxHeight < 700;
+          final compact = constraints.maxHeight < 760;
           final horizontal = constraints.maxWidth < 360 ? 16.0 : 22.0;
           return Stack(
             fit: StackFit.expand,
